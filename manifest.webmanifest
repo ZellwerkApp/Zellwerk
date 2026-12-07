@@ -1,0 +1,16 @@
+{
+  "name": "Zellwerk – Bio-Training",
+  "short_name": "Zellwerk",
+  "description": "Tägliche Biologie-Wiederholung mit Streak, Rängen und Achievements.",
+  "lang": "de",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#f4f8f1",
+  "theme_color": "#2e7d32",
+  "icons": [
+    {"src": "icons/icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icons/icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icons/icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ]
+}
