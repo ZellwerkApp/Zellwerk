@@ -1,0 +1,306 @@
+{
+ "format": "zellwerk-index",
+ "updated": "2026-12-08",
+ "packs": [
+  {
+   "id": "blatt-wasser",
+   "file": "blatt-wasser.json",
+   "title": "Blatt & Wasser",
+   "bereich": "Leben und Energie",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 8,
+   "items": 67
+  },
+  {
+   "id": "energie",
+   "file": "energie.json",
+   "title": "Fotosynthese & Zellatmung",
+   "bereich": "Leben und Energie",
+   "niveau": "grundlegend",
+   "default": true,
+   "topics": 8,
+   "items": 68
+  },
+  {
+   "id": "e-enzyme",
+   "file": "e-enzyme.json",
+   "title": "Enzyme & Stoffwechselregulation",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 3,
+   "items": 15
+  },
+  {
+   "id": "e-redox",
+   "file": "e-redox.json",
+   "title": "Energie, ATP & Redox",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 2,
+   "items": 12
+  },
+  {
+   "id": "e-kompart",
+   "file": "e-kompart.json",
+   "title": "Kompartimente & Membrantransport",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 2,
+   "items": 9
+  },
+  {
+   "id": "e-methoden",
+   "file": "e-methoden.json",
+   "title": "Methoden: Chromatographie & Spektren",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 3,
+   "items": 10
+  },
+  {
+   "id": "e-licht",
+   "file": "e-licht.json",
+   "title": "Lichtsammelkomplex & Z-Schema (eA)",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 3,
+   "items": 12
+  },
+  {
+   "id": "e-faktoren",
+   "file": "e-faktoren.json",
+   "title": "Außenfaktoren, C₄ & CAM",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 2,
+   "items": 10
+  },
+  {
+   "id": "e-calvin",
+   "file": "e-calvin.json",
+   "title": "Calvin-Zyklus: Experimente (eA)",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 2,
+   "items": 9
+  },
+  {
+   "id": "e-atmung",
+   "file": "e-atmung.json",
+   "title": "Atmungskette & Chemiosmose (eA)",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 3,
+   "items": 10
+  },
+  {
+   "id": "e-gaerung",
+   "file": "e-gaerung.json",
+   "title": "Gärung",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 2,
+   "items": 9
+  },
+  {
+   "id": "e-abitur",
+   "file": "e-abitur.json",
+   "title": "Abitur-Training: Transfer",
+   "bereich": "Leben und Energie",
+   "niveau": "Zusatz/eA",
+   "default": false,
+   "topics": 1,
+   "items": 10
+  },
+  {
+   "id": "ev-mech",
+   "file": "ev-mech.json",
+   "title": "Evolution: Evolutionsfaktoren & Artbildung",
+   "bereich": "Vielfalt des Lebens: Evolution",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 14
+  },
+  {
+   "id": "ev-belege",
+   "file": "ev-belege.json",
+   "title": "Evolution: Belege & Verwandtschaft",
+   "bereich": "Vielfalt des Lebens: Evolution",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 9
+  },
+  {
+   "id": "ev-verhalten",
+   "file": "ev-verhalten.json",
+   "title": "Evolution: Verhalten & Fitness",
+   "bereich": "Vielfalt des Lebens: Evolution",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 1,
+   "items": 6
+  },
+  {
+   "id": "ev-mensch",
+   "file": "ev-mensch.json",
+   "title": "Evolution: Mensch & Primaten (eA)",
+   "bereich": "Vielfalt des Lebens: Evolution",
+   "niveau": "erhöht (eA)",
+   "default": false,
+   "topics": 2,
+   "items": 8
+  },
+  {
+   "id": "ge-grund",
+   "file": "ge-grund.json",
+   "title": "Genetik: DNA & Proteinbiosynthese",
+   "bereich": "Vielfalt des Lebens: Genetik",
+   "niveau": "grundlegend (Basis)",
+   "default": false,
+   "topics": 2,
+   "items": 13
+  },
+  {
+   "id": "ge-regulation",
+   "file": "ge-regulation.json",
+   "title": "Genetik: Genregulation & Epigenetik",
+   "bereich": "Vielfalt des Lebens: Genetik",
+   "niveau": "grundlegend · Histone & RNAi eA",
+   "default": false,
+   "topics": 2,
+   "items": 10
+  },
+  {
+   "id": "ge-mutation",
+   "file": "ge-mutation.json",
+   "title": "Genetik: Mutationen & Erbkrankheiten",
+   "bereich": "Vielfalt des Lebens: Genetik",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 12
+  },
+  {
+   "id": "ge-technik",
+   "file": "ge-technik.json",
+   "title": "Genetik: Gentechnik, PCR & Krebs (eA)",
+   "bereich": "Vielfalt des Lebens: Genetik",
+   "niveau": "erhöht (eA)",
+   "default": false,
+   "topics": 3,
+   "items": 14
+  },
+  {
+   "id": "nb-neuron",
+   "file": "nb-neuron.json",
+   "title": "Neurobiologie: Nervenzelle & Ruhepotenzial",
+   "bereich": "Informationsverarbeitung in Lebewesen (Neurobiologie)",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 12
+  },
+  {
+   "id": "nb-ap",
+   "file": "nb-ap.json",
+   "title": "Neurobiologie: Aktionspotenzial & Erregungsleitung",
+   "bereich": "Informationsverarbeitung in Lebewesen (Neurobiologie)",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 14
+  },
+  {
+   "id": "nb-synapse",
+   "file": "nb-synapse.json",
+   "title": "Neurobiologie: Synapse & Synapsengifte",
+   "bereich": "Informationsverarbeitung in Lebewesen (Neurobiologie)",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 12
+  },
+  {
+   "id": "nb-sinne",
+   "file": "nb-sinne.json",
+   "title": "Neurobiologie: Sinneszellen & Hormone (eA)",
+   "bereich": "Informationsverarbeitung in Lebewesen (Neurobiologie)",
+   "niveau": "erhöht (eA)",
+   "default": false,
+   "topics": 2,
+   "items": 11
+  },
+  {
+   "id": "nb-plast",
+   "file": "nb-plast.json",
+   "title": "Neurobiologie: Verrechnung, Lernen & Störungen (eA)",
+   "bereich": "Informationsverarbeitung in Lebewesen (Neurobiologie)",
+   "niveau": "erhöht (eA)",
+   "default": false,
+   "topics": 2,
+   "items": 11
+  },
+  {
+   "id": "oe-faktoren",
+   "file": "oe-faktoren.json",
+   "title": "Ökologie: Umweltfaktoren & Toleranz",
+   "bereich": "Lebewesen in ihrer Umwelt (Ökologie)",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 15
+  },
+  {
+   "id": "oe-beziehungen",
+   "file": "oe-beziehungen.json",
+   "title": "Ökologie: Beziehungen & Nische",
+   "bereich": "Lebewesen in ihrer Umwelt (Ökologie)",
+   "niveau": "grundlegend",
+   "default": false,
+   "topics": 2,
+   "items": 13
+  },
+  {
+   "id": "oe-energie",
+   "file": "oe-energie.json",
+   "title": "Ökologie: Energiefluss & Stoffkreisläufe",
+   "bereich": "Lebewesen in ihrer Umwelt (Ökologie)",
+   "niveau": "grundlegend · N-Kreislauf eA",
+   "default": false,
+   "topics": 2,
+   "items": 14
+  },
+  {
+   "id": "oe-population",
+   "file": "oe-population.json",
+   "title": "Ökologie: Populationen (eA)",
+   "bereich": "Lebewesen in ihrer Umwelt (Ökologie)",
+   "niveau": "erhöht (eA)",
+   "default": false,
+   "topics": 2,
+   "items": 10
+  },
+  {
+   "id": "oe-mensch",
+   "file": "oe-mensch.json",
+   "title": "Ökologie: Mensch, Klima & Nachhaltigkeit",
+   "bereich": "Lebewesen in ihrer Umwelt (Ökologie)",
+   "niveau": "grundlegend · Fußabdruck & Hormone eA",
+   "default": false,
+   "topics": 2,
+   "items": 12
+  }
+ ]
+}
