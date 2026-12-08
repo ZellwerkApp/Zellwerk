@@ -105,6 +105,12 @@ nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
       </div>
     </div>
   </div>
+  <div class="card fact" style="margin-top:8px" aria-live="polite">
+    <div class="row" style="justify-content:space-between;gap:8px"><span class="chip amber">🧬 Bio-Fakt des Tages</span><span class="muted" id="factTag" style="font-size:13px"></span></div>
+    <h3 id="factT" style="margin:10px 0 4px"></h3>
+    <p id="factX" style="margin:0"></p>
+    <button class="btn ghost sm" id="factMore" type="button" style="margin-top:10px">Mehr Fakten</button>
+  </div>
   <div class="card" style="margin-top:8px">
     <h2 id="dayT">Deine Tagesrunde</h2>
     <p class="muted" id="dayTxt"></p>
@@ -357,6 +363,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 6px;b
 .seg button[aria-pressed=true]{border-color:var(--leaf);background:var(--leafbg);color:var(--leaf);font-weight:600}
 .bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px;margin-top:8px}
 .mlog table{margin-top:8px;font-size:14px}
+.fact{background:linear-gradient(135deg,var(--amberbg),var(--card) 70%)}
 .kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}.kpis div{background:var(--leafbg);border-radius:12px;padding:8px;text-align:center}.kpis b{display:block;font-size:20px}.kpis span{font-size:12px;color:var(--soft)}
 @media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
 .stu{margin-top:8px;padding:0}.stu summary{list-style:none;display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;min-height:56px}.stu summary::-webkit-details-marker{display:none}
@@ -1654,6 +1661,74 @@ $('#pdfOut').onclick=()=>{const L=CLASS.slice().sort((a,b)=>String(a.kz).localeC
     P.rect(440,P.y-1,60,7,'0.9 0.9 0.9');P.rect(440,P.y-1,60*x.gemeistert/100,7,G);P.text(505,P.y,x.gemeistert+' %',{s:8});P.y-=13});P.y-=10})});
  const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=`Zellwerk_Klassenuebersicht_${today()}.pdf`;document.body.appendChild(el);el.click();setTimeout(()=>el.remove(),800)};
 renderClass();
+
+/* ---------- Bio-Fakt des Tages (geprüfte, gut belegte Fakten) ---------- */
+const FACTS=[
+['Würfelkacke','Wombats sind die einzigen bekannten Tiere, die würfelförmigen Kot produzieren. Die Ecken entstehen im Darm durch unterschiedlich elastische Darmwandabschnitte.','Zoologie'],
+['Drei Herzen, blaues Blut','Kraken haben drei Herzen und blaues Blut. Statt Hämoglobin transportiert bei ihnen das kupferhaltige Hämocyanin den Sauerstoff.','Zoologie'],
+['Astronauten-Bärtierchen','Bärtierchen haben 2007 zehn Tage im Weltall außen an einem Satelliten überlebt – im Vakuum und unter kosmischer Strahlung. Einige pflanzten sich danach sogar fort.','Ökologie'],
+['Koala-Fingerabdrücke','Koalas haben Fingerabdrücke, die menschlichen so ähnlich sind, dass man sie selbst unter dem Mikroskop kaum unterscheiden kann.','Evolution'],
+['Faustschlag im Wasser','Der Fangschreckenkrebs schlägt mit seiner Keule so schnell zu, dass sie ähnlich stark beschleunigt wie eine Pistolenkugel. Das Wasser vor ihr verdampft kurz zu Bläschen, die beim Platzen ein zweites Mal zuschlagen.','Zoologie'],
+['Händchenhalten','Seeotter halten sich beim Schlafen oft an den Pfoten oder wickeln sich in Seetang, damit sie nicht voneinander wegtreiben.','Verhalten'],
+['Schnabeltier-Paket','Das Schnabeltier legt Eier, säugt seine Jungen, die Männchen haben einen Giftsporn – und unter UV-Licht leuchtet sein Fell grünlich-blau.','Evolution'],
+['Krähen vergessen nicht','Krähen erkennen einzelne Menschengesichter wieder und warnen Artgenossen vor Personen, die ihnen etwas getan haben – über Jahre.','Verhalten'],
+['Kolibri-Turbo','Das Herz mancher Kolibris schlägt über 1 200-mal pro Minute. Dein Herz schafft in Ruhe etwa 60 bis 80 Schläge.','Zellatmung'],
+['Halb Mensch, halb Bakterie','In deinem Körper leben ungefähr genauso viele Bakterienzellen wie du eigene Zellen hast – grob 38 Billionen zu 30 Billionen.','Zellbiologie'],
+['Ersatzteillager Axolotl','Der Axolotl kann ganze Beine, Teile seines Herzens und sogar des Gehirns nachwachsen lassen – ohne Narben.','Genetik'],
+['Unsterbliche Qualle','Die Qualle Turritopsis dohrnii kann sich bei Stress in ein Jugendstadium (Polyp) zurückverwandeln und ihren Lebenszyklus neu starten.','Zoologie'],
+['Beerenstreit','Botanisch gesehen ist eine Banane eine Beere, eine Erdbeere aber nicht – sie ist eine Sammelnussfrucht.','Botanik'],
+['Ein Wald, ein Wesen','„Pando“ in Utah sieht aus wie ein Wald aus Zitterpappeln, ist aber ein einziger Organismus mit gemeinsamem Wurzelsystem – geschätzt rund 6 000 Tonnen schwer.','Ökologie'],
+['Pink durch Futter','Flamingos sind nicht von Natur aus rosa. Die Farbe stammt von Carotinoiden aus Algen und Krebstierchen, die sie fressen – dieselben Farbstoffe wie in der Chromatografie.','Fotosynthese'],
+['Hals-Gleichstand','Eine Giraffe hat genauso viele Halswirbel wie du: sieben. Sie sind nur bis zu 25 cm lang.','Evolution'],
+['Atmen mit dem Hintern','Die australische Fitzroy-Schildkröte nimmt unter Wasser Sauerstoff über ihre Kloake auf – sie atmet sozusagen durch den Po.','Zoologie'],
+['Papa ist schwanger','Beim Seepferdchen trägt das Männchen die Eier in einer Bruttasche aus und bringt die Jungen zur Welt.','Verhalten'],
+['Herz-Schwergewicht','Das Herz eines Blauwals wiegt rund 180 Kilogramm. Bei einem Tauchgang schlägt es manchmal nur zwei- bis viermal pro Minute.','Zoologie'],
+['Stärker als Stahl','Spinnenseide ist – bezogen auf ihr Gewicht – reißfester als Stahl und dabei dehnbar wie Gummi.','Zoologie'],
+['Ameisen-Planet','Auf der Erde leben schätzungsweise 20 Billiarden Ameisen. Zusammen wiegen sie mehr als alle wilden Vögel und Säugetiere zusammen.','Ökologie'],
+['DNA bis zur Sonne','Die DNA einer einzigen Zelle ist ausgerollt etwa 2 Meter lang. Die DNA aller deiner Zellen hintereinander würde rund 200-mal zur Sonne und zurück reichen.','Genetik'],
+['Knochenschwund ganz normal','Babys kommen mit etwa 270 bis 300 Knochen zur Welt. Viele wachsen später zusammen – Erwachsene haben nur noch 206.','Anatomie'],
+['Neuer Magen alle paar Tage','Die Zellen der Magenschleimhaut werden etwa alle drei bis fünf Tage erneuert – sonst würde dich die eigene Magensäure verdauen.','Zellbiologie'],
+['Schmecken mit den Füßen','Schmetterlinge haben Geschmackssinneszellen an den Füßen. Landen sie auf einem Blatt, „schmecken“ sie sofort, ob es als Futter für ihre Raupen taugt.','Neurobiologie'],
+['Licht aus dem Knall','Knallkrebse schließen ihre Schere so schnell, dass eine Blase entsteht, in der es beim Zusammenfallen kurz Tausende Grad heiß wird – mit einem kleinen Lichtblitz.','Zoologie'],
+['Darwin aß, was er erforschte','Charles Darwin war im Studium Mitglied im „Glutton Club“ und probierte gern seltene Tiere. Auf der Beagle-Reise aß er unter anderem Gürteltier und Nandu.','Evolution'],
+['Zählende Pflanze','Die Venusfliegenfalle zählt: Erst beim zweiten Berühren ihrer Fühlhaare schnappt sie zu. Ab etwa fünf Berührungen beginnt sie zu verdauen.','Neurobiologie'],
+['Sonnenblumen-Uhr','Junge Sonnenblumen drehen ihre Köpfe tagsüber mit der Sonne und nachts zurück nach Osten. Ausgewachsene Blüten bleiben nach Osten ausgerichtet.','Botanik'],
+['Uralter Hai','Grönlandhaie können mehrere Hundert Jahre alt werden. Ein untersuchtes Weibchen war schätzungsweise rund 400 Jahre alt (die Schätzung ist allerdings sehr ungenau).','Ökologie'],
+['Kein Krebs, keine Eile','Nacktmulle werden über 30 Jahre alt – für ein Nagetier dieser Größe extrem – und erkranken fast nie an Krebs.','Genetik'],
+['Süß? Egal.','Katzen können Süßes nicht schmecken. Ihnen fehlt durch eine Mutation ein funktionierender Süß-Rezeptor.','Genetik'],
+['Halbes Hirn schläft','Delfine schlafen mit einer Gehirnhälfte, während die andere wach bleibt – so können sie weiter atmen und auf Feinde achten.','Neurobiologie'],
+['Profischläfer','Koalas schlafen oder dösen bis zu 20 Stunden am Tag. Ihre Eukalyptusblätter liefern sehr wenig Energie.','Zellatmung'],
+['Tiefseetaucher im Frack','Kaiserpinguine tauchen über 500 Meter tief und können länger als 20 Minuten unter Wasser bleiben.','Zoologie'],
+['860 Volt','Der Zitteraal Electrophorus voltai kann Stromstöße von bis zu 860 Volt erzeugen – mit umgebauten Muskelzellen, die wie Batterien hintereinandergeschaltet sind.','Neurobiologie'],
+['Schleimpilz-Ingenieur','Ein Schleimpilz ohne Gehirn hat im Labor ein Netz aus Nährstoffstraßen gebildet, das dem Bahnnetz rund um Tokio verblüffend ähnelt.','Ökologie'],
+['Zunge ums Gehirn','Die Zunge des Spechts ist so lang, dass sie im Kopf um den Schädel herumgewickelt ist – das polstert bei jedem Hacken mit.','Anatomie'],
+['Kopfdreher','Eulen können ihre Augen nicht bewegen. Dafür drehen sie den Kopf um bis zu 270 Grad.','Anatomie'],
+['Schlafender Glasfrosch','Glasfrösche sind fast durchsichtig. Beim Schlafen verstecken sie die meisten roten Blutkörperchen in der Leber und werden dadurch noch unsichtbarer.','Zoologie'],
+['Haie sind älter als Bäume','Haie gibt es seit über 400 Millionen Jahren – länger als Bäume, die erst später auftauchten.','Evolution'],
+['Gen-Sieger Tomate','Eine Tomate hat rund 35 000 Gene, du nur etwa 20 000. Auf die Zahl der Gene kommt es also nicht allein an.','Genetik'],
+['Jeder zweite Atemzug','Rund die Hälfte des Sauerstoffs auf der Erde stammt von winzigem Plankton im Meer, nicht von Wäldern.','Fotosynthese'],
+['Die große Vergiftung','Vor rund 2,4 Milliarden Jahren produzierten Cyanobakterien so viel Sauerstoff, dass er für viele damalige Lebewesen zum Gift wurde.','Evolution'],
+['Muttis Kraftwerke','Deine Mitochondrien hast du praktisch nur von deiner Mutter geerbt – samt ihrer eigenen DNA.','Zellatmung'],
+['Tiefkühlfrosch','Der Waldfrosch in Nordamerika friert im Winter fast komplett ein, sein Herz hört auf zu schlagen – und im Frühling taut er wieder auf.','Ökologie'],
+['Kein Altern in Sicht','Süßwasserpolypen (Hydra) zeigen kaum Alterserscheinungen. Ihre Stammzellen erneuern den Körper ständig.','Zellbiologie'],
+['Chemische Kriegsführung','Der Bombardierkäfer mischt in seinem Hinterleib Chemikalien und schießt sie fast 100 °C heiß auf Angreifer – mit Enzymen als Katalysator.','Enzyme'],
+['Gänsehaut ist ein Rest','Gänsehaut ist ein Überbleibsel von Vorfahren mit dichtem Fell: Die Haare stellen sich auf, um zu wärmen oder größer zu wirken.','Evolution'],
+['Ameisen als Bauern','Blattschneiderameisen fressen ihre Blätter nicht. Sie züchten damit einen Pilz in unterirdischen Gärten – und essen den Pilz.','Ökologie'],
+['Aus einem Krümel ein Wurm','Aus einem winzigen Stück eines Plattwurms (Planarie) kann ein ganzer neuer Wurm nachwachsen – im Versuch schon aus einem 1/279 des Tiers.','Genetik'],
+['Riesenpilz','Ein einzelner Hallimasch in Oregon breitet sich unterirdisch auf fast 10 Quadratkilometern aus – vermutlich eines der größten Lebewesen der Erde.','Ökologie'],
+['Schneller als die Formel 1','Signale in gut isolierten Nervenfasern erreichen bis zu 120 m/s – das sind über 400 km/h.','Neurobiologie'],
+['Energiefresser Gehirn','Dein Gehirn macht nur etwa 2 % deines Körpergewichts aus, verbraucht aber rund 20 % deiner Energie.','Zellatmung'],
+['100 Billionen Kontakte','Dein Gehirn hat schätzungsweise 100 Billionen Synapsen – mehr als es Sterne in der Milchstraße gibt.','Neurobiologie'],
+['Walkot düngt das Meer','Wale holen Nahrung aus der Tiefe und koten an der Oberfläche. Ihr Kot ist Dünger für Plankton – und das bindet CO₂.','Ökologie'],
+['Flusspferd ist Cousin','Die nächsten lebenden Verwandten der Wale sind die Flusspferde.','Evolution'],
+['T. rex und das Huhn','Vögel sind Nachfahren von Dinosauriern. Ein Eiweiß aus einem T.-rex-Knochen ähnelte unter den verglichenen Tieren am meisten dem von Hühnern.','Evolution'],
+['Lebendes Fossil im Wohnzimmer','Der Ginkgo sah schon vor rund 200 Millionen Jahren fast genauso aus wie heute. Er überlebte sogar die Atombombe von Hiroshima in Stadtnähe.','Botanik'],
+['Mimose mit Gedächtnis','Mimosen klappen bei Berührung ihre Blätter zu. Lässt man sie immer wieder harmlos fallen, hören sie damit auf – und „merken“ sich das wochenlang.','Neurobiologie']
+];
+function factIdx(off){const d=Math.floor(new Date(today()+'T12:00:00').getTime()/864e5);return ((d+off)%FACTS.length+FACTS.length)%FACTS.length}
+let FACT_OFF=0;
+function renderFact(){const f=FACTS[factIdx(FACT_OFF)];$('#factT').textContent=f[0];$('#factX').textContent=f[1];$('#factTag').textContent=f[2];$('#factMore').textContent=FACT_OFF?'Noch einer':'Mehr Fakten'}
+$('#factMore').onclick=()=>{FACT_OFF++;renderFact()};renderFact();
 
 
 /* ---------- modal / toast ---------- */
