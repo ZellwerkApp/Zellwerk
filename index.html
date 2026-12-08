@@ -109,7 +109,6 @@ nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
     <div class="row" style="justify-content:space-between;gap:8px"><span class="chip amber">🧬 Bio-Fakt des Tages</span><span class="muted" id="factTag" style="font-size:13px"></span></div>
     <h3 id="factT" style="margin:10px 0 4px"></h3>
     <p id="factX" style="margin:0"></p>
-    <button class="btn ghost sm" id="factMore" type="button" style="margin-top:10px">Mehr Fakten</button>
   </div>
   <div class="card" style="margin-top:8px">
     <h2 id="dayT">Deine Tagesrunde</h2>
@@ -1727,8 +1726,8 @@ const FACTS=[
 ];
 function factIdx(off){const d=Math.floor(new Date(today()+'T12:00:00').getTime()/864e5);return ((d+off)%FACTS.length+FACTS.length)%FACTS.length}
 let FACT_OFF=0;
-function renderFact(){const f=FACTS[factIdx(FACT_OFF)];$('#factT').textContent=f[0];$('#factX').textContent=f[1];$('#factTag').textContent=f[2];$('#factMore').textContent=FACT_OFF?'Noch einer':'Mehr Fakten'}
-$('#factMore').onclick=()=>{FACT_OFF++;renderFact()};renderFact();
+function renderFact(){const f=FACTS[factIdx(FACT_OFF)];$('#factT').textContent=f[0];$('#factX').textContent=f[1];$('#factTag').textContent=f[2]}
+renderFact();
 
 
 /* ---------- modal / toast ---------- */
