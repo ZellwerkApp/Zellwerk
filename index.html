@@ -255,9 +255,27 @@ nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
   <div id="lkBody" hidden>
   <div class="card" style="margin-top:12px">
     <h3>Klassenübersicht</h3>
-    <p class="muted">Wähle alle Ergebnisdateien aus deinem Abgabe-Ordner aus. Pro Kürzel zählt die neueste Datei. Die Dateien werden nur hier im Browser gelesen.</p>
-    <label class="btn ghost" style="display:inline-flex;align-items:center">Ergebnisdateien wählen<input type="file" id="resFiles" accept=".json,application/json" multiple hidden></label>
-    <div id="classOut" style="margin-top:12px"></div>
+    <p class="muted">Zeigt alle Schüler·innen, die ihren Lernstand abgegeben haben – mit Level, XP, Streak und Stand je Thema. Pro Kürzel zählt die neueste Abgabe.</p>
+    <div id="dbxOff">
+      <details style="margin:8px 0"><summary style="cursor:pointer;min-height:44px;display:flex;align-items:center;font-weight:600">Abgaben automatisch aus Dropbox laden (einmal einrichten)</summary>
+      <ol class="muted" style="padding-left:20px;margin:6px 0">
+        <li>Öffne dropbox.com/developers/apps → <b>Create app</b> → „Scoped access“ → „Full Dropbox“ → Name z. B. „Zellwerk Auswertung“.</li>
+        <li>Reiter <b>Permissions</b>: Haken bei <b>files.metadata.read</b> und <b>files.content.read</b> → Submit.</li>
+        <li>Reiter <b>Settings</b> → <b>Redirect URIs</b>: <code id="dbxRedir"></code> eintragen → Add.</li>
+        <li>Den <b>App key</b> (Settings) hier einfügen und verbinden.</li>
+      </ol>
+      <div class="row"><input id="dbxKey" placeholder="App key" autocomplete="off" style="flex:1"><button class="btn" id="dbxConnect" type="button">Mit Dropbox verbinden</button></div>
+      <p class="muted" style="font-size:13px;margin-top:6px">Der Zugang wird nur auf diesem Gerät gespeichert und erlaubt nur Lesen.</p></details>
+    </div>
+    <div id="dbxOn" hidden>
+      <label class="muted" for="dbxPath">Abgabe-Ordner in deiner Dropbox</label>
+      <div class="row"><input id="dbxPath" placeholder="/Zellwerk/Abgabe" style="flex:1"><button class="btn ghost" id="dbxFind" type="button">Ordner suchen</button></div>
+      <div id="dbxFound" class="row" style="gap:6px;margin-top:6px"></div>
+      <div class="row" style="margin-top:8px"><button class="btn" id="dbxReload" type="button">Abgaben neu laden</button><button class="btn ghost sm" id="dbxOffBtn" type="button">Dropbox trennen</button></div>
+    </div>
+    <div class="row" style="margin-top:8px"><label class="btn ghost" style="display:inline-flex;align-items:center">Dateien wählen (JSON oder ZIP)<input type="file" id="resFiles" multiple hidden></label><button class="btn ghost" id="pdfOut" type="button" disabled>PDF herunterladen</button><button class="btn ghost" id="csvOut" type="button" disabled>CSV</button></div>
+    <p class="muted" id="dbxMsg" aria-live="polite" style="margin-top:6px"></p>
+    <div id="classOut" style="margin-top:8px"></div>
   </div>
   <div class="card" style="margin-top:12px">
     <h3>Pakete verwalten &amp; Kurs-Datei</h3>
@@ -339,6 +357,12 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 6px;b
 .seg button[aria-pressed=true]{border-color:var(--leaf);background:var(--leafbg);color:var(--leaf);font-weight:600}
 .bars{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 10px;align-items:center;font-size:13px;margin-top:8px}
 .mlog table{margin-top:8px;font-size:14px}
+.kpis{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px;margin:6px 0}.kpis div{background:var(--leafbg);border-radius:12px;padding:8px;text-align:center}.kpis b{display:block;font-size:20px}.kpis span{font-size:12px;color:var(--soft)}
+@media(max-width:420px){.kpis{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.stu{margin-top:8px;padding:0}.stu summary{list-style:none;display:flex;gap:10px;align-items:center;padding:10px 12px;cursor:pointer;min-height:56px}.stu summary::-webkit-details-marker{display:none}
+.stuk{font-weight:700;min-width:58px}.stum{flex:1;display:flex;flex-direction:column;gap:3px;font-size:13px;min-width:0}.stub{height:8px;border-radius:4px;background:var(--line);overflow:hidden}.stub i{display:block;height:100%;background:var(--leaf)}
+.stus{display:flex;flex-direction:column;align-items:flex-end;gap:2px;font-size:13px}.pill{font-size:11px;padding:1px 8px;border-radius:999px}.pill.ok{background:var(--leafbg);color:var(--leaf)}.pill.warn{background:var(--amberbg);color:var(--amber)}.pill.bad{background:var(--badbg);color:var(--bad)}
+.stud{padding:0 12px 12px}.btn[aria-pressed=true]{background:var(--leafbg);border-color:var(--leaf)}
 .mseq{display:flex;flex-wrap:wrap;gap:8px}.mcod{display:inline-flex;gap:2px;padding:3px;border-radius:10px;background:var(--leafbg)}
 .mb{width:34px;height:40px;border:2px solid transparent;border-radius:8px;font-weight:700;font-size:15px;color:#1f2d22;cursor:pointer}.mb.sel{border-color:var(--ink);box-shadow:0 0 0 2px var(--amber)}
 .mprot{display:flex;flex-wrap:wrap;gap:4px;margin-top:2px}.mprot span{padding:3px 7px;border-radius:8px;background:#e3f2fd;font-size:13px;font-weight:600}.mprot span.diff{background:#ffcdd2}
@@ -1521,6 +1545,116 @@ function spEnd(){clearInterval(SP.tm);const sc=SP.score,miss=SP.miss;SP=null;$('
  const nA=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();nA.push(a[1])}save();
  showModal(`<h2>Zeit um!</h2><p style="font-size:44px;font-family:Fraunces,serif;font-weight:700;color:var(--amber);margin:8px 0">${sc}</p><p class="muted">richtig zugeordnet · ${miss} daneben</p>${rec?'<p><b>Neuer Rekord!</b></p>':`<p class="muted">Rekord: ${S.sprintBest}</p>`}${xp?`<p><b>+${xp} XP</b></p>`:''}${nA.length?`<p><b>Neuer Erfolg:</b> ${nA.map(esc).join(', ')}</p>`:''}<button class="btn wide" type="button" data-close>OK</button>`);render()}
 
+/* ---------- Lehrkraft: Klassenübersicht, Dropbox-Abruf, PDF ---------- */
+let CLASS=[];let CLASS_BAD=0;let CSORT='xp';
+function chkResult(r){if(!r||r.format!=='biostreak-result')return null;const c=r.check;const copy=Object.assign({},r);delete copy.check;r._ok=sum(JSON.stringify(copy)+'zw')===c;return r}
+function mergeResults(arr){const rows={};for(const r of arr){const k=String(r.kz).toLowerCase();if(!rows[k]||(r.date+r.time)>(rows[k].date+rows[k].time))rows[k]=r}return Object.values(rows)}
+function agg(r){const st=r.stand||[];let n=0,seen=0,m=0;for(const x of st){n+=x.aufgaben||0;seen+=Math.round((x.bearbeitet||0)*(x.aufgaben||0)/100);m+=Math.round((x.gemeistert||0)*(x.aufgaben||0)/100)}
+ if(!st.length&&r.topics){const v=Object.values(r.topics);return {b:null,g:v.length?Math.round(v.reduce((a,b)=>a+Number(b),0)/v.length):0,q:r.answered?Math.round(r.correct/r.answered*100):null}}
+ return {b:n?Math.round(seen/n*100):0,g:n?Math.round(m/n*100):0,q:r.answered?Math.round(r.correct/r.answered*100):null}}
+const daysAgo=d=>{if(!d)return 999;return Math.round((new Date(today())-new Date(d))/864e5)};
+function activity(r){const d=Math.min(daysAgo(r.lastDay),daysAgo(r.date)+(r.lastDay?999:0));const last=r.lastDay||r.date;const a=daysAgo(last);return a<=3?['aktiv','ok']:a<=10?['seit '+a+' Tagen nicht geübt','warn']:['inaktiv ('+a+' Tage)','bad']}
+function lvl(r){const i=typeof r.level==='number'?r.level-1:rankIdx(Number(r.xp)||0);return {i,name:(RANKS[i]||RANKS[0])[0],org:(RANKS[i]||RANKS[0])[2]}}
+function setClass(list,bad){CLASS=list;CLASS_BAD=bad||0;renderClass()}
+function renderClass(){const L=CLASS.slice();const A=L.map(agg);
+ if(!L.length){$('#classOut').innerHTML='<p class="muted">Noch keine Abgaben geladen.</p>';$('#pdfOut').disabled=true;$('#csvOut').disabled=true;return}
+ $('#pdfOut').disabled=false;$('#csvOut').disabled=false;
+ const idx=L.map((_,i)=>i).sort((a,b)=>CSORT==='kz'?String(L[a].kz).localeCompare(String(L[b].kz),'de'):CSORT==='stand'?(A[b].g-A[a].g):CSORT==='streak'?(Number(L[b].streak)-Number(L[a].streak)):(Number(L[b].xp)-Number(L[a].xp)));
+ const act=L.filter(r=>activity(r)[1]==='ok').length;const avg=k=>{const v=A.map(a=>a[k]).filter(x=>x!=null);return v.length?Math.round(v.reduce((a,b)=>a+b,0)/v.length):'–'};
+ let h=`<div class="kpis"><div><b>${L.length}</b><span>Schüler·innen mit Abgabe</span></div><div><b>${act}</b><span>aktiv (letzte 3 Tage)</span></div><div><b>${avg('b')} %</b><span>Ø bearbeitet</span></div><div><b>${avg('g')} %</b><span>Ø gemeistert</span></div></div>`;
+ if(CLASS_BAD)h+=`<p class="muted">${CLASS_BAD} Datei${CLASS_BAD===1?'':'en'} waren keine Zellwerk-Abgaben und wurden übersprungen.</p>`;
+ h+=`<div class="row" style="gap:6px;margin:8px 0"><span class="muted">Sortieren:</span>${[['xp','XP'],['stand','Stand'],['streak','Streak'],['kz','Kürzel']].map(([k,t])=>`<button class="btn ghost sm" type="button" data-cs="${k}" aria-pressed="${CSORT===k}">${t}</button>`).join('')}</div>`;
+ h+=idx.map(i=>{const r=L[i],a=A[i],l=lvl(r),ac=activity(r);return `<details class="card stu"><summary><span class="stuk">${esc(r.kz)}${r._ok?'':' <span title="Datei wurde verändert" class="bad">⚠</span>'}</span><span class="stum"><span class="muted">Level ${l.i+1} · ${esc(l.name)}</span><span class="stub"><i style="width:${a.g}%"></i></span><span class="muted">${a.b!=null?`bearbeitet ${a.b} % · `:''}gemeistert ${a.g} %${a.q!=null?` · ${a.q} % richtig`:''}</span></span><span class="stus"><b>🔥 ${Number(r.streak)||0}</b><span class="muted">${Number(r.xp)||0} XP</span><span class="pill ${ac[1]}">${esc(ac[0])}</span></span></summary>
+  <div class="stud"><p class="muted">Abgabe vom ${esc(r.date)} ${esc(r.time||'')} · bester Streak ${Number(r.best)||0} · ${Number(r.sessions)||0} Runden · ${Number(r.answered)||0} Antworten · ${(r.ach||[]).length} Erfolge</p>
+  ${(r.stand||[]).length?`<div class="scroll"><table><thead><tr><th>Thema</th><th>bearbeitet</th><th>gemeistert</th><th>Treffer</th></tr></thead><tbody>${r.stand.map(x=>`<tr><td>${esc(x.thema)}<br><span class="muted">${esc(x.pack||'')}</span></td><td class="n">${x.bearbeitet} %</td><td class="n">${x.gemeistert} %</td><td class="n">${x.trefferquote==null?'–':x.trefferquote+' %'}</td></tr>`).join('')}</tbody></table></div>`:`<table><tbody>${Object.entries(r.topics||{}).map(([t,v])=>`<tr><td>${esc(t)}</td><td class="n">${Number(v)} %</td></tr>`).join('')}</tbody></table>`}</div></details>`}).join('');
+ $('#classOut').innerHTML=h}
+$('#classOut').addEventListener('click',e=>{const b=e.target.closest('[data-cs]');if(b){CSORT=b.dataset.cs;renderClass()}});
+
+/* Dateien wählen: JSON oder ZIP (z. B. heruntergeladener Abgabe-Ordner) */
+async function unzip(buf){const dv=new DataView(buf);let e=buf.byteLength-22;while(e>=0&&dv.getUint32(e,true)!==0x06054b50)e--;if(e<0)throw new Error('keine ZIP');
+ const n=dv.getUint16(e+10,true);let p=dv.getUint32(e+16,true);const out=[];
+ for(let i=0;i<n;i++){const m=dv.getUint16(p+10,true),cs=dv.getUint32(p+20,true),fl=dv.getUint16(p+28,true),xl=dv.getUint16(p+30,true),cl=dv.getUint16(p+32,true),lo=dv.getUint32(p+42,true);
+  const name=new TextDecoder().decode(new Uint8Array(buf,p+46,fl));p+=46+fl+xl+cl;if(!/\.json$/i.test(name))continue;
+  const lfl=dv.getUint16(lo+26,true),lxl=dv.getUint16(lo+28,true);const data=new Uint8Array(buf,lo+30+lfl+lxl,cs);let txt;
+  if(m===0)txt=new TextDecoder().decode(data);else if(m===8){const ds=new DecompressionStream('deflate-raw');txt=await new Response(new Blob([data]).stream().pipeThrough(ds)).text()}else continue;out.push(txt)}return out}
+$('#resFiles').onchange=async e=>{const rs=[];let bad=0;for(const f of e.target.files){try{if(/\.zip$/i.test(f.name)||f.type==='application/zip'){for(const t of await unzip(await f.arrayBuffer())){try{const r=chkResult(JSON.parse(t));if(r)rs.push(r);else bad++}catch(_){bad++}}}else{const r=chkResult(JSON.parse(await f.text()));if(r)rs.push(r);else bad++}}catch(_){bad++}}
+ setClass(mergeResults(rs),bad);$('#dbxMsg').textContent=`${e.target.files.length} Datei${e.target.files.length===1?'':'en'} gelesen.`;e.target.value=''};
+
+/* Dropbox (nur Lehrkraft-Gerät): OAuth mit PKCE, Lesezugriff auf den Abgabe-Ordner */
+const DBX_K='zellwerk.dbx';const dbxGet=()=>{try{return JSON.parse(localStorage.getItem(DBX_K)||'{}')}catch(e){return {}}};const dbxSet=o=>{try{localStorage.setItem(DBX_K,JSON.stringify(o))}catch(e){}};
+const REDIR=location.origin+location.pathname;let DBX_AT=null;
+const b64u=b=>btoa(String.fromCharCode(...new Uint8Array(b))).replace(/\+/g,'-').replace(/\//g,'_').replace(/=+$/,'');
+async function dbxStart(){const key=$('#dbxKey').value.trim();if(!/^[a-z0-9]{8,}$/i.test(key)){$('#dbxMsg').textContent='Bitte zuerst den App-Key aus der Dropbox App Console eintragen.';return}
+ const v=b64u(crypto.getRandomValues(new Uint8Array(48)));const ch=b64u(await crypto.subtle.digest('SHA-256',new TextEncoder().encode(v)));const s=b64u(crypto.getRandomValues(new Uint8Array(12)));
+ sessionStorage.setItem('zellwerk.pkce',JSON.stringify({v,s,key}));const d=dbxGet();d.key=key;dbxSet(d);
+ location.href=`https://www.dropbox.com/oauth2/authorize?client_id=${encodeURIComponent(key)}&response_type=code&code_challenge=${ch}&code_challenge_method=S256&token_access_type=offline&redirect_uri=${encodeURIComponent(REDIR)}&state=${s}`}
+async function dbxRedirect(){const q=new URLSearchParams(location.search);if(!q.get('code')&&!q.get('error'))return;let pk=null;try{pk=JSON.parse(sessionStorage.getItem('zellwerk.pkce')||'null')}catch(e){}
+ history.replaceState(null,'',REDIR+'#lehrkraft');if(q.get('error')||!pk||q.get('state')!==pk.s){toast('Dropbox','Die Verbindung wurde nicht hergestellt.');return}
+ try{const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({code:q.get('code'),grant_type:'authorization_code',client_id:pk.key,code_verifier:pk.v,redirect_uri:REDIR})});const j=await r.json();if(!j.refresh_token)throw new Error(j.error_description||'kein Token');
+  const d=dbxGet();d.refresh=j.refresh_token;d.key=pk.key;dbxSet(d);DBX_AT={t:j.access_token,exp:Date.now()+(j.expires_in-60)*1000};sessionStorage.removeItem('zellwerk.pkce');dbxUI();toast('Dropbox verbunden','Gib jetzt den Abgabe-Ordner an oder suche ihn.')}catch(e){toast('Dropbox','Verbindung fehlgeschlagen: '+e.message)}}
+async function dbxToken(){if(DBX_AT&&DBX_AT.exp>Date.now())return DBX_AT.t;const d=dbxGet();if(!d.refresh)throw new Error('nicht verbunden');
+ const r=await fetch('https://api.dropboxapi.com/oauth2/token',{method:'POST',body:new URLSearchParams({grant_type:'refresh_token',refresh_token:d.refresh,client_id:d.key})});const j=await r.json();if(!j.access_token)throw new Error(j.error_description||'Anmeldung abgelaufen');DBX_AT={t:j.access_token,exp:Date.now()+(j.expires_in-60)*1000};return DBX_AT.t}
+async function dbxApi(ep,body){const t=await dbxToken();const r=await fetch('https://api.dropboxapi.com/2/'+ep,{method:'POST',headers:{Authorization:'Bearer '+t,'Content-Type':'application/json'},body:JSON.stringify(body)});if(!r.ok)throw new Error((await r.text()).slice(0,120));return r.json()}
+async function dbxDownload(path){const t=await dbxToken();const r=await fetch('https://content.dropboxapi.com/2/files/download',{method:'POST',headers:{Authorization:'Bearer '+t,'Dropbox-API-Arg':JSON.stringify({path}).replace(/[\u007f-￿]/g,c=>'\\u'+c.charCodeAt(0).toString(16).padStart(4,'0'))}});if(!r.ok)throw new Error('Download '+r.status);return r.text()}
+async function dbxLoad(){const d=dbxGet();if(!d.refresh||!d.path){$('#dbxMsg').textContent=d.refresh?'Gib zuerst den Abgabe-Ordner an.':'';return}
+ $('#dbxMsg').textContent='Lade Abgaben aus Dropbox …';
+ try{let res=await dbxApi('files/list_folder',{path:d.path,recursive:false,limit:2000});let ents=res.entries;while(res.has_more){res=await dbxApi('files/list_folder/continue',{cursor:res.cursor});ents=ents.concat(res.entries)}
+  const files=ents.filter(x=>x['.tag']==='file'&&/\.json$/i.test(x.name));const by={};
+  for(const f of files){const m=f.name.match(/^Ergebnis_(.+?)_\d{4}-\d{2}-\d{2}/i);const k=(m?m[1]:f.name).toLowerCase();if(!by[k]||f.server_modified>by[k].server_modified)by[k]=f}
+  const pick=Object.values(by);const rs=[];let bad=0;
+  for(let i=0;i<pick.length;i+=6){const part=await Promise.all(pick.slice(i,i+6).map(f=>dbxDownload(f.path_lower).then(t=>chkResult(JSON.parse(t))).catch(()=>null)));for(const r of part){if(r)rs.push(r);else bad++}}
+  setClass(mergeResults(rs),bad);d.last=new Date().toLocaleString('de-DE');dbxSet(d);$('#dbxMsg').textContent=`${files.length} Dateien im Ordner · ${rs.length} Schüler·innen · Stand ${d.last}`}
+ catch(e){$('#dbxMsg').textContent='Abruf fehlgeschlagen: '+e.message+(String(e.message).includes('not_found')?' – stimmt der Ordnerpfad?':'')}}
+async function dbxFind(){$('#dbxMsg').textContent='Suche Ordner …';try{const q=$('#dbxPath').value.trim().split('/').filter(Boolean).pop()||'Abgabe';const r=await dbxApi('files/search_v2',{query:q,options:{file_categories:['folder'],max_results:20}});
+  const ps=(r.matches||[]).map(m=>m.metadata&&m.metadata.metadata).filter(x=>x&&x['.tag']==='folder');
+  $('#dbxFound').innerHTML=ps.length?ps.map(x=>`<button class="btn ghost sm" type="button" data-dpath="${esc(x.path_display)}">${esc(x.path_display)}</button>`).join(''):'<span class="muted">Kein Ordner gefunden.</span>';$('#dbxMsg').textContent=ps.length?'Tippe auf den richtigen Ordner.':''}catch(e){$('#dbxMsg').textContent='Suche fehlgeschlagen: '+e.message}}
+function dbxUI(){const d=dbxGet();const on=!!d.refresh;$('#dbxOff').hidden=on;$('#dbxOn').hidden=!on;if(d.key)$('#dbxKey').value=d.key;if(d.path)$('#dbxPath').value=d.path;$('#dbxRedir').textContent=REDIR}
+$('#dbxConnect').onclick=dbxStart;$('#dbxFind').onclick=dbxFind;$('#dbxReload').onclick=dbxLoad;
+$('#dbxFound').addEventListener('click',e=>{const b=e.target.closest('[data-dpath]');if(!b)return;$('#dbxPath').value=b.dataset.dpath;const d=dbxGet();d.path=b.dataset.dpath;dbxSet(d);$('#dbxFound').innerHTML='';dbxLoad()});
+$('#dbxPath').onchange=()=>{const d=dbxGet();let p=$('#dbxPath').value.trim();if(p&&!p.startsWith('/'))p='/'+p;d.path=p;dbxSet(d);$('#dbxPath').value=p};
+$('#dbxOffBtn').onclick=async()=>{try{const t=await dbxToken();await fetch('https://api.dropboxapi.com/2/auth/token/revoke',{method:'POST',headers:{Authorization:'Bearer '+t}})}catch(e){}const d=dbxGet();delete d.refresh;dbxSet(d);DBX_AT=null;dbxUI();$('#dbxMsg').textContent='Verbindung getrennt.'};
+dbxUI();dbxRedirect();
+{let loaded=false;const tryLoad=()=>{if(!loaded&&!$('#lkBody').hidden&&dbxGet().refresh&&dbxGet().path){loaded=true;dbxLoad()}};new MutationObserver(tryLoad).observe($('#lkBody'),{attributes:true});setTimeout(tryLoad,300)}
+
+/* CSV */
+$('#csvOut').onclick=()=>{const L=CLASS;const tn=[...new Set(L.flatMap(r=>(r.stand||[]).map(x=>x.thema)))];const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';
+ let csv=['Kürzel','Abgabe','Level','Rang','XP','Streak','Bester Streak','bearbeitet %','gemeistert %','Treffer %','Datei ok',...tn.flatMap(t=>[t+' bearbeitet %',t+' gemeistert %'])].map(q).join(';')+'\n';
+ for(const r of L){const a=agg(r),l=lvl(r);csv+=[r.kz,r.date,l.i+1,l.name,r.xp,r.streak,r.best,a.b,a.g,a.q,r._ok?'ja':'nein',...tn.flatMap(t=>{const x=(r.stand||[]).find(z=>z.thema===t);return x?[x.bearbeitet,x.gemeistert]:['','']})].map(q).join(';')+'\n'}
+ const el=document.createElement('a');el.href=URL.createObjectURL(new Blob(['﻿'+csv],{type:'text/csv'}));el.download=`Zellwerk_Klasse_${today()}.csv`;document.body.appendChild(el);el.click();setTimeout(()=>el.remove(),500)};
+
+/* PDF (eigener, kleiner PDF-Schreiber, funktioniert offline) */
+function pdfTxt(s){const M={'–':'\x96','—':'\x97','„':'\x84','“':'\x93','”':'\x94','‚':'\x82','‘':'\x91','’':'\x92','…':'\x85','€':'\x80','•':'\x95','→':'->','⇄':'<->','⁺':'+','⁻':'-','₂':'2','₃':'3','₄':'4','₆':'6','₁':'1','₅':'5','²':'\xb2','³':'\xb3','·':'\xb7','≈':'~','≥':'>=','≤':'<=','⚠':'!','🔥':''};
+ let o='';for(const c of String(s)){const k=c.charCodeAt(0);o+=M[c]!=null?M[c]:k<256?c:'?'}return o.replace(/\\/g,'\\\\').replace(/\(/g,'\\(').replace(/\)/g,'\\)')}
+function makePDF(draw){const pages=[];let cur=null;const P={W:595,H:842,y:0,newPage(){cur=[];pages.push(cur);P.y=800},
+ text(x,y,s,o={}){cur.push(`BT /${o.b?'F2':'F1'} ${o.s||10} Tf ${o.c||'0 0 0'} rg ${x} ${y} Td (${pdfTxt(s)}) Tj ET`)},
+ rect(x,y,w,h,c){cur.push(`${c} rg ${x} ${y} ${w} ${h} re f`)},line(x1,y1,x2,y2,c='0.8 0.8 0.8'){cur.push(`${c} RG 0.6 w ${x1} ${y1} m ${x2} ${y2} l S`)},
+ fit(s,w,size,b){s=String(s);const cw=size*(b?0.56:0.51);const n=Math.floor(w/cw);return s.length>n?s.slice(0,Math.max(1,n-1))+'…':s},need(h){if(P.y-h<50){P.newPage()}}};
+ P.newPage();draw(P);
+ let out='%PDF-1.4\n%\xe2\xe3\xcf\xd3\n';const off=[];const obj=(n,s)=>{off[n]=out.length;out+=`${n} 0 obj\n${s}\nendobj\n`};
+ const np=pages.length;const kids=pages.map((_,i)=>`${5+i*2} 0 R`).join(' ');
+ obj(1,'<< /Type /Catalog /Pages 2 0 R >>');obj(2,`<< /Type /Pages /Kids [${kids}] /Count ${np} >>`);
+ obj(3,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica /Encoding /WinAnsiEncoding >>');obj(4,'<< /Type /Font /Subtype /Type1 /BaseFont /Helvetica-Bold /Encoding /WinAnsiEncoding >>');
+ pages.forEach((pg,i)=>{const foot=`BT /F1 8 Tf 0.45 0.45 0.45 rg 40 28 Td (${pdfTxt('Zellwerk · Klassenübersicht · Seite '+(i+1)+' von '+np)}) Tj ET`;const s=pg.concat([foot]).join('\n');
+  obj(5+i*2,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 595 842] /Resources << /Font << /F1 3 0 R /F2 4 0 R >> >> /Contents ${6+i*2} 0 R >>`);obj(6+i*2,`<< /Length ${s.length} >>\nstream\n${s}\nendstream`)});
+ const xo=out.length;const N=5+np*2;out+=`xref\n0 ${N}\n0000000000 65535 f \n`;for(let i=1;i<N;i++)out+=String(off[i]).padStart(10,'0')+' 00000 n \n';out+=`trailer\n<< /Size ${N} /Root 1 0 R >>\nstartxref\n${xo}\n%%EOF`;
+ const b=new Uint8Array(out.length);for(let i=0;i<out.length;i++)b[i]=out.charCodeAt(i)&255;return new Blob([b],{type:'application/pdf'})}
+$('#pdfOut').onclick=()=>{const L=CLASS.slice().sort((a,b)=>String(a.kz).localeCompare(String(b.kz),'de'));const A=L.map(agg);const G='0.18 0.49 0.2',AM='0.85 0.51 0.04';
+ const blob=makePDF(P=>{P.text(40,P.y,'Zellwerk – Klassenübersicht',{b:1,s:18});P.y-=18;P.text(40,P.y,`${S.courseTitle||$('#cTitle').value||'Kurs'} · erstellt am ${new Date().toLocaleDateString('de-DE')} · ${L.length} Schüler·innen mit Abgabe`,{s:10,c:'0.35 0.35 0.35'});P.y-=26;
+  const cols=[['Kürzel',40,60],['Level / Rang',100,140],['XP',240,40],['Streak',280,40],['Bester',320,40],['bearbeitet',360,55],['gemeistert',415,55],['Treffer',470,40],['Abgabe',510,50]];
+  const head=()=>{P.rect(36,P.y-5,524,16,'0.91 0.95 0.9');cols.forEach(([t,x])=>P.text(x,P.y,t,{b:1,s:8.5}));P.y-=18};head();
+  L.forEach((r,i)=>{if(P.y<70){P.newPage();head()}const a=A[i],l=lvl(r);if(i%2)P.rect(36,P.y-4,524,15,'0.97 0.97 0.97');
+   const v=[String(r.kz)+(r._ok?'':' !'),`${l.i+1} · ${l.name}`,r.xp,r.streak,r.best,a.b==null?'–':a.b+' %',a.g+' %',a.q==null?'–':a.q+' %',r.date];
+   cols.forEach(([t,x,w],k)=>P.text(x,P.y,P.fit(v[k],w-4,8.5),{s:8.5,b:k===0}));P.y-=15});
+  P.y-=6;P.text(40,P.y,'bearbeitet = Anteil der Aufgaben, die schon einmal beantwortet wurden · gemeistert = mehrmals richtig (Box ≥ 3) · ! = Datei wurde verändert',{s:7.5,c:'0.4 0.4 0.4'});P.y-=26;
+  L.forEach((r,i)=>{const st=r.stand||[];P.need(46+Math.min(st.length,4)*14);const a=A[i],l=lvl(r);
+   P.rect(36,P.y-6,524,20,'0.93 0.96 0.92');P.text(40,P.y,`${r.kz}`,{b:1,s:11});P.text(110,P.y,`Level ${l.i+1} · ${l.name} · ${r.xp} XP · Streak ${r.streak} (bester ${r.best}) · Abgabe ${r.date}`,{s:8.5});P.y-=24;
+   if(!st.length){Object.entries(r.topics||{}).forEach(([t,v])=>{P.need(14);P.text(48,P.y,P.fit(t,250,8.5),{s:8.5});P.text(330,P.y,'gemeistert '+v+' %',{s:8.5});P.y-=13});P.y-=8;return}
+   P.text(48,P.y,'Thema',{b:1,s:8});P.text(330,P.y,'bearbeitet',{b:1,s:8});P.text(440,P.y,'gemeistert',{b:1,s:8});P.y-=13;
+   st.forEach(x=>{P.need(14);P.text(48,P.y,P.fit(x.thema,270,8.5),{s:8.5});P.rect(330,P.y-1,60,7,'0.9 0.9 0.9');P.rect(330,P.y-1,60*x.bearbeitet/100,7,AM);P.text(395,P.y,x.bearbeitet+' %',{s:8});
+    P.rect(440,P.y-1,60,7,'0.9 0.9 0.9');P.rect(440,P.y-1,60*x.gemeistert/100,7,G);P.text(505,P.y,x.gemeistert+' %',{s:8});P.y-=13});P.y-=10})});
+ const el=document.createElement('a');el.href=URL.createObjectURL(blob);el.download=`Zellwerk_Klassenuebersicht_${today()}.pdf`;document.body.appendChild(el);el.click();setTimeout(()=>el.remove(),800)};
+renderClass();
+
 
 /* ---------- modal / toast ---------- */
 function showModal(h){$('#mBody').innerHTML=h;$('#modal').classList.add('on');const b=$('#mBody [data-close]');if(b)b.focus()}
@@ -1536,7 +1670,7 @@ function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.o
 function sum(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 function standRow(t){const n=t.items.length;let seen=0,r=0,w=0,m=0;for(const it of t.items){const s=S.items[it.id];if(!s)continue;seen++;r+=s.r||0;w+=s.w||0;if(s.box>=3)m++}return {pack:t.pack,thema:t.title,aufgaben:n,bearbeitet:n?Math.round(seen/n*100):0,gemeistert:n?Math.round(m/n*100):0,trefferquote:r+w?Math.round(r/(r+w)*100):null}}
 function standRows(all){return all.map(standRow)}
-function result(){const all=topics();const r={format:'biostreak-result',v:1,kz:S.kz||'ohne-kuerzel',date:today(),time:new Date().toTimeString().slice(0,5),xp:S.xp,rank:RANKS[rankIdx(S.xp)][0],streak:S.streak,best:S.best,sessions:S.sessions,correct:S.correct,answered:S.answered,ach:Object.keys(S.ach).filter(k=>ACH.some(a=>a[0]===k)),topics:Object.fromEntries(all.map(t=>[t.title,Math.round(mastery(t)*100)])),stand:standRows(all)};r.v=2;r.check=sum(JSON.stringify(r)+'zw');return r}
+function result(){const all=topics();const r={format:'biostreak-result',v:1,kz:S.kz||'ohne-kuerzel',date:today(),time:new Date().toTimeString().slice(0,5),xp:S.xp,rank:RANKS[rankIdx(S.xp)][0],streak:S.streak,best:S.best,sessions:S.sessions,correct:S.correct,answered:S.answered,lastDay:S.last||'',level:rankIdx(S.xp)+1,best:S.best,ach:Object.keys(S.ach).filter(k=>ACH.some(a=>a[0]===k)),topics:Object.fromEntries(all.map(t=>[t.title,Math.round(mastery(t)*100)])),stand:standRows(all)};r.v=2;r.check=sum(JSON.stringify(r)+'zw');return r}
 function upURL(){const u=S.upload||'';return /^https:\/\//.test(u)&&!/dropbox\.com\/scl\/(fo|fi)\//.test(u)?u:(CFG.uploadUrl||'')}
 $('#expRes').onclick=()=>{if(!S.kz){toast('Kürzel fehlt','Trage zuerst oben dein Kürzel ein.');return}const up=upURL();if(!/^https:\/\//.test(up)){toast('Abgabe nicht eingerichtet','Frag deine Lehrkraft.');return}const r=result();const fn=`Ergebnis_${S.kz.replace(/[^\w-]/g,'')}_${r.date}.json`;saveFile(fn,r).then(m=>{if(m==='abort')return;
   showModal(`<h2>Fast fertig</h2><p style="margin-top:8px">Deine Datei <b>${esc(fn)}</b> ist ${m==='shared'?'gesichert (wähle dafür „In Dateien sichern“)':'im Ordner „Downloads“'}.</p><p>Tippe jetzt auf „Hochladen“, wähle dort diese Datei aus und bestätige. Bei Name/E-Mail trägst du nur dein Kürzel und deine Schul-E-Mail ein.</p><a class="btn wide" href="${esc(up)}" target="_blank" rel="noopener" data-close style="text-decoration:none;display:flex;justify-content:center;align-items:center;margin-top:12px">Hochladen</a><button class="btn ghost wide" type="button" data-close style="margin-top:8px">Später</button>`);$('#upTxt').textContent=`Zuletzt gespeichert: ${fn}`});S.ach.sentFlag=true;for(const a of ACH)if(!S.ach[a[0]]&&a[3](S))S.ach[a[0]]=today();save();render()};
@@ -1567,13 +1701,6 @@ $('#courseSave').onclick=()=>{S.course=$('#courseIn').value.trim();save();sync(t
 $('#syncBtn').onclick=()=>sync(true);
 
 /* ---------- teacher: class overview ---------- */
-$('#resFiles').onchange=async e=>{const rows={};let bad=0;for(const f of e.target.files){try{const r=await readFile(f);if(r.format!=='biostreak-result')throw 0;const c=r.check;const copy=Object.assign({},r);delete copy.check;r._ok=sum(JSON.stringify(copy)+'zw')===c;const k=String(r.kz).toLowerCase();if(!rows[k]||(r.date+r.time)>(rows[k].date+rows[k].time))rows[k]=r}catch(_){bad++}}
- const list=Object.values(rows).sort((a,b)=>b.xp-a.xp);const tnames=[...new Set(list.flatMap(r=>Object.keys(r.topics||{})))];const st=(r,t)=>{const x=(r.stand||[]).find(z=>z.thema===t);return x?`${x.gemeistert} %<br><span class="muted">bearb. ${x.bearbeitet} %${x.trefferquote!=null?` · ${x.trefferquote} % richtig`:''}</span>`:(r.topics&&t in r.topics?Number(r.topics[t])+' %':'–')};
- $('#classOut').innerHTML=list.length?`<p class="muted">${list.length} Schüler·innen${bad?` · ${bad} Dateien nicht lesbar`:''}. Pro Thema: gemeistert, darunter bearbeitet und Trefferquote. ⚠ = Datei wurde verändert.</p><button class="btn ghost" type="button" id="csvOut" style="margin-bottom:8px">Als Tabelle (CSV) speichern</button><div class="scroll"><table><thead><tr><th>#</th><th>Kürzel</th><th>Rang</th><th>XP</th><th>Streak</th><th>Bester</th><th>Stand</th>${tnames.map(t=>`<th>${esc(t)}</th>`).join('')}</tr></thead><tbody>${list.map((r,i)=>`<tr><td class="n">${i+1}</td><td>${esc(r.kz)}${r._ok?'':' ⚠'}</td><td>${esc(r.rank)}</td><td class="n">${Number(r.xp)||0}</td><td class="n">${Number(r.streak)||0}</td><td class="n">${Number(r.best)||0}</td><td>${esc(r.date)}</td>${tnames.map(t=>`<td class="n">${st(r,t)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`:'<p class="muted">Keine gültigen Ergebnisdateien gefunden.</p>';e.target.value='';
- const cb=$('#csvOut');if(cb)cb.onclick=()=>{const q=v=>'"'+String(v==null?'':v).replace(/"/g,'""')+'"';let csv=['Kürzel','Datum','Rang','XP','Streak','Datei ok',...tnames.flatMap(t=>[t+' gemeistert %',t+' bearbeitet %',t+' Treffer %'])].map(q).join(';')+'\n';
-  for(const r of list){csv+=[r.kz,r.date,r.rank,r.xp,r.streak,r._ok?'ja':'nein',...tnames.flatMap(t=>{const x=(r.stand||[]).find(z=>z.thema===t);return x?[x.gemeistert,x.bearbeitet,x.trefferquote]:[r.topics&&r.topics[t],'','']})].map(q).join(';')+'\n'}
-  const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['\ufeff'+csv],{type:'text/csv'}));a.download=`Zellwerk_Klasse_${today()}.csv`;document.body.appendChild(a);a.click();setTimeout(()=>a.remove(),500)}};
-
 /* ---------- teacher: course file ---------- */
 let PKL=null;
 function ghRepo(){const h=location.hostname.match(/^([^.]+)\.github\.io$/);if(!h)return null;const seg=location.pathname.split('/').filter(Boolean)[0];return {o:h[1],r:seg&&!/\.html$/.test(seg)?seg:h[1]+'.github.io'}}
