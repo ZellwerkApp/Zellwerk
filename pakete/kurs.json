@@ -1,0 +1,22 @@
+{
+ "format": "biostreak-course",
+ "v": 3,
+ "title": "Biologie 12a",
+ "upload": "https://www.dropbox.com/request/ezwt6nomiffnlf2o0k5n",
+ "updated": "2026-12-09",
+ "bereiche": {
+  "energie": {
+   "on": true
+  },
+  "oekologie": {
+   "on": false
+  },
+  "neuro": {
+   "on": false
+  },
+  "vielfalt": {
+   "on": false
+  }
+ },
+ "packs": []
+}
