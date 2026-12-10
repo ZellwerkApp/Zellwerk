@@ -129,12 +129,13 @@ nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
 </section>
 
 <section class="view wrap" id="themen" aria-labelledby="tT">
-  <h1 id="tT" style="margin-bottom:6px">Themen</h1>
-  <p class="muted">Alle Themen der Oberstufe, sortiert in vier Bereiche. Jeder Bereich ist ein Lernpfad vom Basiswissen bis zum höchsten Niveau: Ein Thema mit 80 % schaltet die Themen frei, die darauf aufbauen. Such dir ein Thema aus und tippe auf „Lernweg dorthin“ – die App zeigt dir, was du vorher brauchst, und übt es mit dir in der Tagesrunde.</p>
+  <h1 id="tT" style="margin-bottom:6px">Lernen</h1>
+  <p class="muted">Alle Themen der Oberstufe in vier Bereichen. Jeder Bereich ist ein Lernpfad vom Basiswissen bis zum höchsten Niveau. Tippe ein Thema an: Erst <b>lernen</b> (Erklärung, Schaubilder, Modelle), dann <b>abfragen</b>. Mit 80 % werden die Themen frei, die darauf aufbauen.</p>
+  <input type="search" id="lq" placeholder="Suchen, z. B. Osmose, Calvin, ATP …" autocomplete="off" aria-label="Thema suchen" style="margin:10px 0 0">
   <div id="topicList"></div>
 </section>
 <style>
-.tp{margin-top:12px}.tp h3{margin:2px 0 6px}.tp.locked{opacity:.72}.tp.done{border-color:var(--amber)}
+.tp{margin-top:12px}.tp>summary{list-style:none;cursor:pointer}.tp>summary::-webkit-details-marker{display:none}.tp>summary h3::after{content:' ▾';color:var(--soft);font-size:.8em}.tp[open]>summary h3::after{content:' ▴'}.tpb{margin-top:10px;border-top:1px solid var(--line);padding-top:8px}.tpb details.lk{border:1px solid var(--line);border-radius:12px;padding:8px 10px;margin-top:8px}.tpb details.lk>summary{display:flex;gap:10px;cursor:pointer;list-style:none}.step{display:flex;align-items:center;gap:8px;margin:14px 0 4px}.step span{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--gold);color:#3a2a00;font-size:13px}.need a{display:inline-block;margin-right:10px;text-decoration:none}.tp h3{margin:2px 0 6px}.tp.locked>summary{opacity:.72}.tp.done{border-color:var(--amber)}
 .need{font-size:13.5px;margin-top:6px;line-height:1.6}.need span{display:inline-block;margin-right:8px}.need .y{color:var(--leaf)}.need .n{color:var(--soft)}
 .bhead{margin-top:18px}
 .bdrop{margin-top:14px}.bdrop>summary{list-style:none;cursor:pointer}.bdrop>summary::-webkit-details-marker{display:none}.bdrop>summary h2::after{content:' ▾';color:var(--soft);font-size:.8em}.bdrop[open]>summary h2::after{content:' ▴'}.bdrop .badge,.bdrop svg{width:52px;height:52px;flex:none}
@@ -147,13 +148,7 @@ nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
 .links a{color:var(--leaf);font-weight:600;display:inline-block;margin:6px 12px 0 0}
 </style>
 
-<section class="view wrap" id="lernen" aria-labelledby="lT2">
-  <h1 id="lT2">Lernen</h1>
-  <p class="muted" id="lCount"></p>
-  <input type="search" id="lq" placeholder="Thema suchen, z. B. Osmose, Calvin, ATP …" autocomplete="off" aria-label="Thema suchen" style="margin:8px 0">
-  <div class="row" id="lCat" role="group" aria-label="Bereich wählen" style="gap:6px"></div>
-  <div id="lList"></div>
-</section>
+
 <style>
 .pkg{margin-top:14px;border:1px solid var(--line);border-radius:14px;padding:8px 12px}
 .pkgh{display:flex;justify-content:space-between;align-items:center;gap:8px;flex-wrap:wrap}.pkgh h4{margin:4px 0;font-family:Fraunces,Georgia,serif;font-size:17px}
@@ -414,8 +409,7 @@ table{width:100%;border-collapse:collapse;font-size:14px}th,td{padding:6px 6px;b
 
 <nav class="tabs" aria-label="Bereiche">
   <a href="#heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3c2 5 7 7 7 13a7 7 0 0 1-14 0c0-4 2-6 4-8 0 3 1 4 3 5-1-4 0-7 0-10z"/></svg>Heute</a>
-  <a href="#themen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="3"/></svg>Themen</a>
-  <a href="#lernen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Lernen</a>
+  <a href="#themen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 18h6M10 21h4M12 3a6 6 0 0 0-4 10.5c.7.7 1 1.5 1 2.5h6c0-1 .3-1.8 1-2.5A6 6 0 0 0 12 3z"/></svg>Lernen</a>
   <a href="#fertig"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="9"/><path d="M8 12l3 3 5-6"/></svg>Fertig</a>
   <a href="#glossar"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 4h10a4 4 0 0 1 4 4v12H9a4 4 0 0 1-4-4z"/><path d="M9 8h6M9 12h6"/></svg>Glossar</a>
   <a href="#erfolge"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M8 4h8v5a4 4 0 0 1-8 0zM12 13v4M8 20h8M16 6h3a3 3 0 0 1-3 4M8 6H5a3 3 0 0 0 3 4"/></svg>Erfolge</a>
@@ -584,22 +578,33 @@ function checkStreak(){if(!S.last)return;const gap=diffDays(S.last,today());if(g
  else if(S.streak>0){S.streak=0;S.broken=true}save()}
 
 /* ---------- views ---------- */
-const VIEWS=['heute','themen','lernen','fertig','glossar','erfolge','ich','lehrkraft'];
-function route(){const h=location.hash.slice(1);const v=VIEWS.includes(h)?h:'heute';VIEWS.forEach(x=>$('#'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));render();scrollTo(0,0)}
+const VIEWS=['heute','themen','fertig','glossar','erfolge','ich','lehrkraft'];
+function route(){let h=location.hash.slice(1);if(h==='lernen'){h='themen';history.replaceState(null,'','#themen')}const v=VIEWS.includes(h)?h:'heute';VIEWS.forEach(x=>$('#'+x).classList.toggle('on',x===v));document.querySelectorAll('nav.tabs a').forEach(a=>a.setAttribute('aria-current',a.getAttribute('href')==='#'+v?'page':'false'));render();scrollTo(0,0)}
 addEventListener('hashchange',route);
 
 const BIDS=['energie','oekologie','neuro','vielfalt'];
-function lernFor(tid){try{return LERN.flatMap(b=>b.cards).filter(c=>(c.topics||[]).includes(tid))}catch(e){return []}}
-function tpCard(t,all){const lk=!unlocked(t,all),m=mastery(t),ok=m>=.8;const req=(t.requires||[]).map(r=>all.find(x=>x.id===r)).filter(Boolean);const lc=lernFor(t.id);const isG=S.goal===t.id;
- return `<div class="card tp ${lk?'locked':''} ${ok?'done':''} ${isG?'goal':''}" id="tp-${esc(t.id)}"><div class="tpl"><div><span class="lv">${t.items.length} Aufgaben${t.items.some(i=>TY[i.t])?' · interaktiv':''}${(t.requires||[]).length?'':' · Basis'}</span><h3>${esc(t.title)}</h3></div>${isG?'<span class="chip amber">dein Ziel</span>':lk?'<span class="chip" style="background:var(--line);color:var(--soft)">gesperrt</span>':ok?'<span class="chip amber">gemeistert</span>':'<span class="chip">offen</span>'}</div><div class="bar"><i style="width:${m*100}%"></i></div>
- <p class="muted" style="margin-top:6px">${Math.round(m*100)} % gemeistert · ${Math.round(seenShare(t)*100)} % gesehen</p>
- ${req.length?`<div class="need"><b>${lk?'Das brauchst du dafür':'Baut auf'}:</b> ${req.map(q=>`<span class="${mastery(q)>=.8?'y':'n'}">${mastery(q)>=.8?'✓':'○'} ${esc(q.title)}${mastery(q)>=.8?'':` ${Math.round(mastery(q)*100)} %`}</span>`).join(' ')}</div>`:'<div class="need"><b>Basiswissen:</b> Hierfür brauchst du kein Vorwissen aus dem Pfad.</div>'}
- <div class="row" style="gap:8px;margin-top:8px">${lc.map(c=>`<button class="btn ghost sm" type="button" data-lern="${esc(c.id)}">Erklärung: ${esc(c.title)}</button>`).join('')}${lk?'':`<button class="btn ${ok?'ghost':''} sm" type="button" data-practice="${esc(t.id)}">Üben</button>`}${ok||isG?'':`<button class="btn ghost sm" type="button" data-goal="${esc(t.id)}">${lk?'Lernweg dorthin':'Als Ziel setzen'}</button>`}</div>
- ${!lk&&ok&&t.links&&t.links.length?`<div class="links">${t.links.filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`:''}</div>`}
+let OPEN_T={};
+setTimeout(()=>{const q=$('#lq');if(q)q.addEventListener('input',()=>{stopLk();$('#topicList').innerHTML=topicListHtml(topics())})},0);
+function lernFor(tid){try{const d=LCARDS.filter(c=>(c.topics||[]).includes(tid));if(d.length)return d;const A=allTopics();const t=A.find(x=>x.id===tid);const pre=(t&&t.requires||[]).flatMap(r=>LCARDS.filter(c=>(c.topics||[]).includes(r)));if(pre.length)return pre.slice(0,3);const post=A.filter(x=>(x.requires||[]).includes(tid)).flatMap(x=>LCARDS.filter(c=>(c.topics||[]).includes(x.id)));return post.slice(0,2)}catch(e){return []}}
+function lernDirect(tid){return LCARDS.some(c=>(c.topics||[]).includes(tid))}
+function tpCard(t,all,forceOpen){const lk=!unlocked(t,all),m=mastery(t),ok=m>=.8;const req=(t.requires||[]).map(r=>all.find(x=>x.id===r)).filter(Boolean);const lc=lernFor(t.id);const dir=lernDirect(t.id);const isG=S.goal===t.id;const op=forceOpen||OPEN_T[t.id];
+ return `<details class="card tp ${lk?'locked':''} ${ok?'done':''} ${isG?'goal':''}" id="tp-${esc(t.id)}" data-t="${esc(t.id)}"${op?' open':''}><summary><div class="tpl"><div><span class="lv">${lk?'🔒 ':''}${t.items.length} Aufgaben${t.items.some(i=>TY[i.t])?' · interaktiv':''}${(t.requires||[]).length?'':' · Basis'}${lc.length?' · '+lc.length+' Erklärkarte'+(lc.length>1?'n':''):''}</span><h3>${esc(t.title)}</h3></div>${isG?'<span class="chip amber">dein Ziel</span>':lk?'<span class="chip" style="background:var(--line);color:var(--soft)">gesperrt</span>':ok?'<span class="chip amber">gemeistert</span>':'<span class="chip">offen</span>'}</div><div class="bar"><i style="width:${m*100}%"></i></div>
+ <p class="muted" style="margin-top:6px">${Math.round(m*100)} % gemeistert · ${Math.round(seenShare(t)*100)} % gesehen</p></summary>
+ <div class="tpb">
+ ${req.length?`<div class="need"><b>${lk?'Das brauchst du dafür':'Baut auf'}:</b> ${req.map(q=>`<a href="#themen" data-jump="${esc(q.id)}" class="${mastery(q)>=.8?'y':'n'}">${mastery(q)>=.8?'✓':'○'} ${esc(q.title)}${mastery(q)>=.8?'':` ${Math.round(mastery(q)*100)} %`}</a>`).join(' ')}</div>`:'<div class="need"><b>Basiswissen:</b> Hierfür brauchst du kein Vorwissen aus dem Pfad.</div>'}
+ <h4 class="step"><span>1</span> Lernen${dir?'':' <span class="muted" style="font-weight:400;font-size:13px">– Erklärkarten zu den Grundlagen dieses Themas</span>'}</h4>
+ ${lc.length?lc.map((c,k)=>lernCardHtml(c,k===0&&op)).join(''):'<p class="muted">Zu diesem Thema gibt es Bild- und Modellaufgaben direkt in der Abfrage.</p>'}
+ <h4 class="step"><span>2</span> Abfrage</h4>
+ ${lk?`<p class="muted">Die Abfrage wird frei, sobald du die Themen oben zu 80 % gemeistert hast. Lesen kannst du jetzt schon.</p>`:`<p class="muted">${t.items.length} Aufgaben${ok?' · schon gemeistert, Wiederholen hält es frisch':''}.</p>`}
+ <div class="row" style="gap:8px;margin-top:6px">${lk?'':`<button class="btn ${ok?'ghost':''}" type="button" data-practice="${esc(t.id)}">${ok?'Wiederholen':'Abfrage starten'}</button>`}${ok||isG?'':`<button class="btn ghost sm" type="button" data-goal="${esc(t.id)}">${lk?'Lernweg dorthin':'Als Ziel setzen'}</button>`}</div>
+ ${!lk&&ok&&t.links&&t.links.length?`<div class="links">${t.links.filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`:''}</div></details>`}
 function goalHtml(all){const g=S.goal&&all.find(t=>t.id===S.goal);if(!g)return '';const p=goalPath(all);const st=goalStep(all);
  if(!p.length)return `<div class="card goalbox"><span class="lv">Dein Ziel</span><h3>${esc(g.title)} ✓</h3><p class="muted">Geschafft – du hast dein Ziel gemeistert. Such dir ein neues Thema aus.</p><button class="btn ghost sm" type="button" data-goal="">Ziel schließen</button></div>`;
  return `<div class="card goalbox"><span class="lv">Dein Ziel · ${esc(BKURZ[g.bid]||g.pack)}</span><h3>${esc(g.title)}</h3><p class="muted">Dein Lernweg vom Basiswissen bis zum Ziel. Die Tagesrunde nimmt zuerst Aufgaben aus dem aktuellen Schritt.</p><ol class="path">${p.map(t=>`<li class="${t===st?'cur':unlocked(t,all)?'':'wait'}"><a href="#themen" data-jump="${esc(t.id)}">${esc(t.title)}</a> <span class="muted">${Math.round(mastery(t)*100)} %</span></li>`).join('')}</ol><div class="row" style="gap:8px">${st?`<button class="btn sm" type="button" data-practice="${esc(st.id)}">Jetzt üben: ${esc(st.title)}</button>`:''}<button class="btn ghost sm" type="button" data-goal="">Ziel aufheben</button></div></div>`}
-function topicListHtml(all){let h=goalHtml(all);
+function topicListHtml(all){const q=(($('#lq')||{}).value||'').trim().toLowerCase();
+ if(q){const hit=all.filter(t=>(t.title+' '+lernFor(t.id).filter(c=>(c.topics||[]).includes(t.id)).map(c=>c.title+' '+c.def+' '+c.erk.join(' ')).join(' ')).toLowerCase().includes(q));
+  hit.sort((a,b)=>(b.title.toLowerCase().includes(q))-(a.title.toLowerCase().includes(q)));return `<p class="muted" style="margin-top:10px">${hit.length} Treffer für „${esc(q)}“</p>`+hit.map(t=>tpCard(t,all,hit.length<=3)).join('')}
+ let h=goalHtml(all);
  if(v3()){S.openB=S.openB||{};
   for(const bid of BIDS){const T=all.filter(t=>t.bid===bid);if(!T.length)continue;const n=T.filter(t=>mastery(t)>=.8).length;const ach=ACH.find(a=>a[0]==='b-'+bid);const now=bOn(bid),tr=inTraining(bid);const gHere=S.goal&&T.some(t=>t.id===S.goal);
    const open=bid in S.openB?S.openB[bid]:(now||gHere);const nxt=T.filter(t=>unlocked(t,all)&&mastery(t)<.8).sort((a,b)=>(a.stufe||1)-(b.stufe||1))[0];
@@ -614,9 +619,10 @@ function topicListHtml(all){let h=goalHtml(all);
 document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('bdrop')){S.openB=S.openB||{};S.openB[d.dataset.b]=d.open;save()}},true);
 document.addEventListener('change',e=>{const c=e.target.closest('[data-tr]');if(!c)return;S.myB=S.myB||{};S.myB[c.dataset.tr]=c.checked;save();toast(c.checked?'Aufgenommen':'Entfernt',c.checked?'Der Bereich ist jetzt in deiner Tagesrunde.':'Der Bereich ist nicht mehr in deiner Tagesrunde.');render()});
 document.addEventListener('click',e=>{const g=e.target.closest('[data-goal]');if(g){S.goal=g.dataset.goal||'';save();render();if(S.goal){const st=goalStep();toast('Ziel gesetzt',st?'Dein nächster Schritt: '+st.title:'');}window.scrollTo(0,0);return}
- const j=e.target.closest('[data-jump]');if(j){e.preventDefault();const d=document.querySelector(`#tp-${CSS.escape(j.dataset.jump)}`);if(d){const dd=d.closest('details');if(dd)dd.open=true;d.scrollIntoView({block:'center'})}}});
+ const j=e.target.closest('[data-jump]');if(j){e.preventDefault();openTopic(j.dataset.jump)}});
 window.__zw={result:()=>result(),get S(){return S},topics,allTopics,bTopics,unlocked,activeIds,buildDaily:()=>buildDaily(),save:()=>save(),render:()=>render(),checkAch:()=>checkAch(),mastery,goalPath,trainT};
-document.addEventListener('click',e=>{const b=e.target.closest('[data-lern]');if(!b)return;const id=b.dataset.lern;location.hash='#lernen';setTimeout(()=>{try{lSel='Alle';$('#lq').value='';$('#lCat').querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l==='Alle'));renderLern()}catch(_){}const d=document.querySelector(`#lList details[data-card="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'})}},60)});
+document.addEventListener('click',e=>{const b=e.target.closest('[data-lern]');if(!b)return;const id=b.dataset.lern;const c=LCARDS.find(x=>x.id===id);const A=topics();const t=A.find(x=>c&&(c.topics||[]).includes(x.id));if(!t)return;openTopic(t.id,id)});
+function openTopic(tid,cardId){OPEN_T[tid]=true;if(location.hash!=='#themen')location.hash='#themen';setTimeout(()=>{const d=document.getElementById('tp-'+tid);if(!d)return;const bd=d.closest('details.bdrop');if(bd)bd.open=true;d.open=true;const lk=cardId?d.querySelector(`details.lk[data-card="${CSS.escape(cardId)}"]`):null;if(lk)lk.open=true;(lk||d).scrollIntoView({block:'start'});window.scrollBy(0,-80)},80)}
 
 function render(){
  const ri=rankIdx(S.xp),nx=RANKS[ri+1],cur=RANKS[ri];const frac=nx?(S.xp-cur[1])/(nx[1]-cur[1]):1;
@@ -632,7 +638,7 @@ function render(){
  // Abgeschlossen
  const doneT=topics().filter(t=>mastery(t)>=.8);
  $('#doneList').innerHTML=doneT.length?doneT.map(t=>`<details class="card dn"><summary>${badge('m1',true,40)}<div style="flex:1"><span class="lv">${esc(t.pack)} · ${t.level==='vertief'?'Vertiefung':'Grundlagen'}</span><h3>${esc(t.title)}</h3><span class="muted">${Math.round(mastery(t)*100)} % gemeistert · ${t.items.length} Aufgaben</span></div></summary>`+t.items.map(it=>`<div class="qa"><p><b>${esc(it.q)}</b></p>${itemAnswerHtml(it)}<p class="muted">${esc(it.e||'')}</p></div>`).join('')+`<button class="btn ghost" type="button" data-practice="${esc(t.id)}" style="margin-top:8px">Nochmal üben</button>${(t.links||[]).filter(l=>/^https:\/\//.test(l.url)).length?`<div class="links">${t.links.filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`:''}</details>`).join(''):'<div class="card" style="margin-top:12px"><h3>Noch nichts abgeschlossen</h3><p class="muted" style="margin-top:6px">Sobald du ein Thema zu 80 % gemeistert hast, erscheint es hier. Mach jeden Tag deine Tagesrunde – nach ein paar Tagen ist das erste Thema da.</p></div>';
- renderGloss();renderLern();sprintInfo();
+ renderGloss();sprintInfo();
  $('#hello').textContent=(S.kz?`Hallo ${S.kz}`:'Hallo')+(S.courseTitle?` · ${S.courseTitle}`:'');
  const done=S.last===today();
  $('#dayT').textContent=done?'Tagesrunde geschafft':'Deine Tagesrunde';
@@ -650,7 +656,7 @@ function render(){
  $('#nextHint').innerHTML=hint;
  $('#syncTxt').textContent=(storageOk?'':'Achtung: Dieser Browser speichert keinen Fortschritt (privater Modus oder Cookies blockiert?). ')+(S.lastSync?`Inhalte zuletzt aktualisiert: ${S.lastSync}`:'')+` · Speicher: lokal ${STO.ls===false?'✗':'✓'} · Datenbank ${STO.idb===false?'✗':STO.idb?'✓':'…'} · Cookie ${STO.ck===false?'✗':STO.ck?'✓':'–'} · dauerhaft ${STO.pers?'✓':'nein'} · ${window.matchMedia('(display-mode: standalone)').matches||navigator.standalone?'als App':'im Browser'}${S.created?` · angelegt ${S.created}`:''}`;
  // topics
- $('#topicList').innerHTML=topicListHtml(all);
+ stopLk();$('#topicList').innerHTML=topicListHtml(all);
  // achievements
  const got=ACH.filter(a=>S.ach[a[0]]);$('#achCount').textContent=`${got.length} von ${ACH.length} freigeschaltet`;
  $('#achList').innerHTML=ACH.map(a=>{const on=S.ach[a[0]];return `<div class="ac ${on?'':'off'}">${badge(a[0],!!on)}<b>${esc(a[1])}</b><span>${esc(a[2])}${on?` · ${esc(on)}`:BPROG[a[0]]&&bTopics(BPROG[a[0]]).length?` · ${bTopics(BPROG[a[0]]).filter(t=>mastery(t)>=.8).length} von ${bTopics(BPROG[a[0]]).length} Themen`:''}</span></div>`}).join('');
@@ -1612,24 +1618,19 @@ const TYPENAME={label:'Beschriften',gap:'Lückentext',match:'Paare finden',sort:
 
 /* ---------- Lernen ---------- */
 function lead(t){const f=t.split(/(?<=[.])\s/)[0];if(f.length<=95)return f;const c=f.slice(0,92);return c.slice(0,c.lastIndexOf(' '))+' …'}
-let lSel='Alle';LERN.forEach(b=>{b.tf=b.tf||'Leben und Energie'});const LB=[...new Set(LERN.map(b=>b.tf))];const LMOUNT={};
-$('#lCat').innerHTML=['Alle',...LB].map(c=>`<button class="gc" type="button" data-l="${esc(c)}" aria-pressed="${c==='Alle'}">${esc(c)}</button>`).join('');
-$('#lCat').addEventListener('click',e=>{const b=e.target.closest('[data-l]');if(!b)return;lSel=b.dataset.l;$('#lCat').querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x===b));renderLern()});
-$('#lq').addEventListener('input',renderLern);
-function renderLern(){for(const k in LMOUNT){LMOUNT[k].stop();delete LMOUNT[k]}const q=$('#lq').value.trim().toLowerCase();const tids=new Set(topics().map(t=>t.id));let n=0;
- $('#lList').innerHTML=LERN.filter(b=>lSel==='Alle'||b.tf===lSel).map(b=>{const cs=b.cards.filter(c=>!q||(c.title+' '+c.def+' '+c.erk.join(' ')+' '+c.bsp).toLowerCase().includes(q));n+=cs.length;if(!cs.length)return '';
-  return `<h2 class="lb">${esc(b.bereich)}${lSel==='Alle'?` <span class="muted" style="font-size:13px;font-family:Lexend,sans-serif;font-weight:400">· ${esc(b.tf)}</span>`:''}</h2>`+cs.map(c=>{const tp=c.topics.find(t=>tids.has(t));return `<details class="card lk" data-card="${esc(c.id)}"><summary><span class="lkic" aria-hidden="true">${c.sim?'▶':'◆'}</span><span style="flex:1"><h3>${esc(c.title)}</h3><span class="muted">${esc(lead(c.def))}</span></span></summary>
+LERN.forEach(b=>{b.tf=b.tf||'Leben und Energie'});const LMOUNT={};const LCARDS=LERN.flatMap(b=>b.cards);
+function lernCardHtml(c,open){return `<details class="lk" data-card="${esc(c.id)}"${open?' open':''}><summary><span class="lkic" aria-hidden="true">${c.sim?'▶':'◆'}</span><span style="flex:1"><h4 style="margin:0">${esc(c.title)}</h4><span class="muted">${esc(lead(c.def))}</span></span></summary>
    <div class="lkb"><div class="def"><b>Definition</b><p>${esc(c.def)}</p></div>
    ${c.fig.map(figLearn).join('')}
    <h4>Erklärung</h4><ul class="erk">${c.erk.map(s=>`<li>${esc(s)}</li>`).join('')}</ul>
    <div class="bsp"><b>Beispiel</b><p>${esc(c.bsp)}</p></div>
    ${c.sim?`<h4>Modell zum Ausprobieren</h4><div class="lsim" data-sim="${esc(c.sim)}" data-init="${esc(JSON.stringify(c.init||{}))}"></div>`:''}
-   <div class="merke"><b>Merke:</b> ${esc(c.merke)}</div>
-   ${tp?`<button class="btn ghost" type="button" data-practice="${esc(tp)}" style="margin-top:10px">Dazu üben</button>`:''}</div></details>`}).join('')}).join('')||'<p class="muted" style="margin-top:12px">Nichts gefunden.</p>';
- $('#lCount').textContent=`${LERN.reduce((a,b)=>a+b.cards.length,0)} Erklärkarten mit Definition, Erklärung, Beispiel und Schaubild oder Modell.`+(q||lSel!=='Alle'?` Gefunden: ${n}.`:'')}
-$('#lList').addEventListener('toggle',e=>{const d=e.target;if(!d.matches||!d.matches('details.lk'))return;const id=d.dataset.card;const host=d.querySelector('.lsim');
- if(d.open){S.lern=S.lern||{};if(!S.lern[id]){S.lern[id]=today();save();checkAch()}if(host&&!LMOUNT[id])LMOUNT[id]=SIMS[host.dataset.sim].mount(host,{learn:true,init:JSON.parse(host.dataset.init)})}
- else if(LMOUNT[id]){LMOUNT[id].stop();delete LMOUNT[id];host.innerHTML=''}},true);
+   <div class="merke"><b>Merke:</b> ${esc(c.merke)}</div></div></details>`}
+function mountLk(d){const id=d.dataset.card;const host=d.querySelector('.lsim');
+ if(d.open){S.lern=S.lern||{};if(!S.lern[id]){S.lern[id]=today();save();checkAch()}if(host&&!LMOUNT[id]&&d.offsetParent)LMOUNT[id]=SIMS[host.dataset.sim].mount(host,{learn:true,init:JSON.parse(host.dataset.init)})}
+ else if(LMOUNT[id]){LMOUNT[id].stop();delete LMOUNT[id];if(host)host.innerHTML=''}}
+function stopLk(){for(const k in LMOUNT){LMOUNT[k].stop();delete LMOUNT[k]}}
+document.addEventListener('toggle',e=>{const d=e.target;if(!d.matches)return;if(d.matches('details.lk'))mountLk(d);else if(d.matches('details.tp')){OPEN_T[d.dataset.t]=d.open;if(d.open){const o=d.querySelectorAll('details.lk[open]');if(o.length)o.forEach(mountLk);else{const f=d.querySelector('details.lk');if(f)f.open=true}}else d.querySelectorAll('details.lk').forEach(x=>{const id=x.dataset.card;if(LMOUNT[id]){LMOUNT[id].stop();delete LMOUNT[id];const h=x.querySelector('.lsim');if(h)h.innerHTML=''}})}},true);
 function checkAch(){const n=[];for(const a of ACH)if(!S.ach[a[0]]&&a[3](S)){S.ach[a[0]]=today();n.push(a[1])}if(n.length){save();toast('Neuer Erfolg',n.join(', '))}}
 
 /* ---------- Minispiel: Blitz-Sortierer ---------- */
