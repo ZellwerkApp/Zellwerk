@@ -427,10 +427,24 @@ const diffDays=(a,b)=>{const p=s=>{const [y,m,d]=s.split('-').map(Number);return
 const shuffle=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.floor(Math.random()*(i+1));[a[i],a[j]]=[a[j],a[i]]}return a};
 
 /* ---------- state ---------- */
-const fresh=()=>({v:1,kz:'',xp:0,streak:0,best:0,last:'',jokers:0,items:{},ach:{},packs:{},course:CFG.courseUrl||'',upload:CFG.uploadUrl||'',courseTitle:CFG.courseTitle||'',sessions:0,perfect:0,correct:0,answered:0,broken:false,lastSync:'',days:{}});
+const fresh=()=>({v:1,created:new Date().toISOString().slice(0,10),kz:'',xp:0,streak:0,best:0,last:'',jokers:0,items:{},ach:{},packs:{},course:CFG.courseUrl||'',upload:CFG.uploadUrl||'',courseTitle:CFG.courseTitle||'',sessions:0,perfect:0,correct:0,answered:0,broken:false,lastSync:'',days:{}});
 let S;let storageOk=true;
 function load(){try{const r=localStorage.getItem(KEY);S=r?Object.assign(fresh(),JSON.parse(r)):fresh()}catch(e){storageOk=false;S=fresh()}}
-function save(){try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){storageOk=false}}
+let STO={ls:null,idb:null,ck:null,pers:null};
+function idbOpen(){return new Promise((res,rej)=>{try{const r=indexedDB.open('zellwerk',1);r.onupgradeneeded=()=>r.result.createObjectStore('s');r.onsuccess=()=>res(r.result);r.onerror=()=>rej(r.error)}catch(e){rej(e)}})}
+async function idbPut(v){try{const db=await idbOpen();await new Promise((res,rej)=>{const t=db.transaction('s','readwrite');t.objectStore('s').put(v,KEY);t.oncomplete=res;t.onerror=()=>rej(t.error)});STO.idb=true}catch(e){STO.idb=false}}
+async function idbGet(){try{const db=await idbOpen();return await new Promise((res,rej)=>{const t=db.transaction('s','readonly').objectStore('s').get(KEY);t.onsuccess=()=>res(t.result||null);t.onerror=()=>rej(t.error)})}catch(e){STO.idb=false;return null}}
+function ckSet(){try{document.cookie='zwkz='+encodeURIComponent(S.kz||'')+';max-age=34560000;path=/;SameSite=Lax;Secure';STO.ck=document.cookie.includes('zwkz=')}catch(e){STO.ck=false}}
+function ckGet(){try{const m=document.cookie.match(/(?:^|; )zwkz=([^;]*)/);return m?decodeURIComponent(m[1]):''}catch(e){return ''}}
+let idbT=null;
+function save(){S.saved=Date.now();const txt=JSON.stringify(S);try{localStorage.setItem(KEY,txt);STO.ls=true;storageOk=true}catch(e){storageOk=false;STO.ls=false}
+ clearTimeout(idbT);idbT=setTimeout(()=>idbPut(txt),300);if(S.kz&&ckGet()!==S.kz)ckSet()}
+async function restoreBackup(){const empty=!S.kz&&!Object.keys(S.items||{}).length;
+ try{if(navigator.storage&&navigator.storage.persisted)STO.pers=await navigator.storage.persisted()}catch(e){}
+ const raw=await idbGet();let b=null;try{b=raw?JSON.parse(raw):null}catch(e){}
+ if(b&&b.v&&(empty||(b.saved||0)>(S.saved||0)+5000)){S=Object.assign(fresh(),b);try{localStorage.setItem(KEY,raw)}catch(e){}if(S.kz)$('#modal').classList.remove('on');render();return}
+ if(empty){const k=ckGet();if(k){S.kz=k;save();$('#modal').classList.remove('on');render();toast('Willkommen zurück, '+k,'Dein Fortschritt auf diesem Gerät war leer. Hast du eine Sicherung, lade sie unter „Ich“.')}}
+ else idbPut(JSON.stringify(S))}
 load();
 if(/^#kurs=/.test(location.hash))history.replaceState(null,'','#heute');
 
@@ -618,7 +632,7 @@ function render(){
  if(!hint&&TR.size&&all.filter(t=>TR.has(t.id)).every(t=>mastery(t)>=.8))hint='<div class="next"><b>Alles gemeistert!</b> <span class="muted">Die Tagesrunde hält dein Wissen jetzt frisch.</span></div>';
  if(!TR.size)hint='<div class="next"><b>Noch nichts in deiner Tagesrunde.</b> <span class="muted">Wähle unter „Themen“ einen Bereich oder setz dir ein Ziel.</span></div>';
  $('#nextHint').innerHTML=hint;
- $('#syncTxt').textContent=(storageOk?'':'Achtung: Dieser Browser speichert keinen Fortschritt (privater Modus?). ')+(S.lastSync?`Inhalte zuletzt aktualisiert: ${S.lastSync}`:'');
+ $('#syncTxt').textContent=(storageOk?'':'Achtung: Dieser Browser speichert keinen Fortschritt (privater Modus oder Cookies blockiert?). ')+(S.lastSync?`Inhalte zuletzt aktualisiert: ${S.lastSync}`:'')+` · Speicher: lokal ${STO.ls===false?'✗':'✓'} · Datenbank ${STO.idb===false?'✗':STO.idb?'✓':'…'} · Cookie ${STO.ck===false?'✗':STO.ck?'✓':'–'} · dauerhaft ${STO.pers?'✓':'nein'} · ${window.matchMedia('(display-mode: standalone)').matches||navigator.standalone?'als App':'im Browser'}${S.created?` · angelegt ${S.created}`:''}`;
  // topics
  $('#topicList').innerHTML=topicListHtml(all);
  // achievements
@@ -1932,8 +1946,9 @@ try{if(navigator.storage&&navigator.storage.persist)navigator.storage.persist()}
 
 /* ---------- start ---------- */
 checkStreak();route();
-if(!S.kz)setTimeout(()=>showModal(`<h2>Willkommen bei Zellwerk</h2><p style="margin-top:8px">Jeden Tag eine kurze Runde – so steigst du vom Bakterium bis zur Biosphäre auf.</p><label class="muted" for="kz0">Dein Kürzel (kein voller Name)</label><input id="kz0" maxlength="16" autocomplete="off" style="margin:6px 0 12px"><button class="btn wide" type="button" id="kz0b">Los geht's</button>`),300);
-document.addEventListener('click',e=>{if(e.target.id==='kz0b'){S.kz=$('#kz0').value.trim().slice(0,16);save();$('#modal').classList.remove('on');render()}});
+restoreBackup().finally(()=>{if(!S.kz)showModal(`<h2>Willkommen bei Zellwerk</h2><p style="margin-top:8px">Jeden Tag eine kurze Runde – so steigst du vom Bakterium bis zur Biosphäre auf.</p><label class="muted" for="kz0">Dein Kürzel (kein voller Name)</label><input id="kz0" maxlength="16" autocomplete="off" style="margin:6px 0 12px"><button class="btn wide" type="button" id="kz0b">Los geht's</button>`+(storageOk?'':'<p class="muted" style="margin-top:10px;color:#b42318">Achtung: Dieses Gerät erlaubt der App gerade nicht, etwas zu speichern. Dein Kürzel und dein Fortschritt gehen beim Schließen verloren. Prüfe: Safari-Einstellungen → „Alle Cookies blockieren“ ausschalten, kein privater Tab.</p>'))});
+document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kz0'){e.preventDefault();$('#kz0b').click()}});
+document.addEventListener('click',e=>{if(e.target.id==='kz0b'){const v=$('#kz0').value.trim().slice(0,16);if(!v){toast('Kürzel fehlt','Trag dein Kürzel ein, z. B. MK07.');return}S.kz=v;save();$('#modal').classList.remove('on');render()}});
 if(S.lastSync!==today()||!Object.keys(S.packs).length||!v3())sync(false);
 }
 </script>
