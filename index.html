@@ -606,7 +606,7 @@ function render(){
  $('#hello').textContent=(S.kz?`Hallo ${S.kz}`:'Hallo')+(S.courseTitle?` · ${S.courseTitle}`:'');
  const done=S.last===today();
  $('#dayT').textContent=done?'Tagesrunde geschafft':'Deine Tagesrunde';
- $('#dayTxt').textContent=done?'Morgen geht es weiter. Du kannst unter „Themen“ frei weiterüben (halbe XP).':'10 Fragen: fällige Wiederholungen zuerst, dann neue Fragen aus deinen freigeschalteten Themen.';
+ $('#dayTxt').textContent=done?'Morgen geht es weiter. Du kannst unter „Themen“ frei weiterüben (halbe XP).':'5 Fragen: fällige Wiederholungen zuerst, dann neue Fragen aus deinen freigeschalteten Themen.';
  $('#startDay').textContent=done?'Noch eine Runde (Bonusrunde)':'Tagesrunde starten';
  const all=topics();let hint='';
  const TR=new Set(trainT(all).map(t=>t.id));const openT=all.filter(t=>TR.has(t.id)&&unlocked(t,all)&&mastery(t)<.8).sort((a,b)=>(a.stufe||1)-(b.stufe||1)||mastery(b)-mastery(a));
@@ -648,9 +648,9 @@ const INT=[0,1,2,4,8,16];
 function buildDaily(){const A=topics();const all=trainT(A).filter(t=>unlocked(t,A));const items=[];for(const t of all)for(const it of t.items)items.push({it,t});const gs=goalStep(A);
  const td=today();const due=items.filter(x=>{const s=S.items[x.it.id];return s&&s.due<=td}).sort((a,b)=>S.items[a.it.id].box-S.items[b.it.id].box);
  const neu=[];const byT={};for(const x of items)if(!S.items[x.it.id])(byT[x.t.id]=byT[x.t.id]||[]).push(x);
- if(gs&&byT[gs.id])while(neu.length<5&&byT[gs.id].length)neu.push(byT[gs.id].shift());const tids=shuffle(Object.keys(byT));let k=0;while(neu.length<10&&tids.some(id=>byT[id].length)){const id=tids[k++%tids.length];if(byT[id].length)neu.push(byT[id].shift())}
- let pick=due.slice(0,7);pick=pick.concat(neu.slice(0,10-pick.length));
- if(pick.length<10){const rest=shuffle(items.filter(x=>!pick.includes(x)));pick=pick.concat(rest.slice(0,10-pick.length))}
+ if(gs&&byT[gs.id])while(neu.length<5&&byT[gs.id].length)neu.push(byT[gs.id].shift());const tids=shuffle(Object.keys(byT));let k=0;while(neu.length<5&&tids.some(id=>byT[id].length)){const id=tids[k++%tids.length];if(byT[id].length)neu.push(byT[id].shift())}
+ let pick=due.slice(0,4);pick=pick.concat(neu.slice(0,5-pick.length));
+ if(pick.length<5){const rest=shuffle(items.filter(x=>!pick.includes(x)));pick=pick.concat(rest.slice(0,5-pick.length))}
  return shuffle(pick)}
 function startSession(list,mode){if(!list.length){toast('Keine Fragen','In deinen freigeschalteten Themen gibt es noch keine Fragen.');return}
  Q={list:list.map(x=>({...x,res:null,retry:false})),i:0,mode,xp:0,wrong:0,answered:false,sel:null,order:null};$('#quiz').classList.add('on');showQ()}
