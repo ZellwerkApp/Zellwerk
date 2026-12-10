@@ -642,7 +642,7 @@ function render(){
  $('#hello').textContent=(S.kz?`Hallo ${S.kz}`:'Hallo')+(S.courseTitle?` · ${S.courseTitle}`:'');
  const done=S.last===today();
  $('#dayT').textContent=done?'Tagesrunde geschafft':'Deine Tagesrunde';
- $('#dayTxt').textContent=done?'Morgen geht es weiter. Du kannst unter „Themen“ frei weiterüben (halbe XP).':'5 Fragen: fällige Wiederholungen zuerst, dann neue Fragen aus deinen freigeschalteten Themen.';
+ $('#dayTxt').textContent=done?'Morgen geht es weiter. Du kannst unter „Lernen“ frei weiterüben (halbe XP).':'5 Fragen: fällige Wiederholungen zuerst, dann neue Fragen aus deinen freigeschalteten Themen.';
  $('#startDay').textContent=done?'Noch eine Runde (Bonusrunde)':'Tagesrunde starten';
  const all=topics();let hint='';
  const TR=new Set(trainT(all).map(t=>t.id));const openT=all.filter(t=>TR.has(t.id)&&unlocked(t,all)&&mastery(t)<.8).sort((a,b)=>(a.stufe||1)-(b.stufe||1)||mastery(b)-mastery(a));
@@ -652,7 +652,8 @@ function render(){
  else if(openT[0])hint+=`<div class="next"><b>Dein nächster Schritt: ${esc(openT[0].title)}</b><br><span class="muted">${Math.round(mastery(openT[0])*100)} % gemeistert · Ziel 80 %</span>${lernFor(openT[0].id).length?` <button class="btn ghost sm" type="button" data-lern="${esc(lernFor(openT[0].id)[0].id)}" style="margin-left:6px">Erklärung</button>`:''}</div>`;
  if(lockT)hint+=`<div class="next"><b>Als Nächstes frei: ${esc(lockT.t.title)}</b><br><span class="muted">Dafür: ${lockT.req.map(q=>`${esc(q.title)} ${Math.round(mastery(q)*100)} %`).join(' · ')} (Ziel 80 %)</span></div>`;
  if(!hint&&TR.size&&all.filter(t=>TR.has(t.id)).every(t=>mastery(t)>=.8))hint='<div class="next"><b>Alles gemeistert!</b> <span class="muted">Die Tagesrunde hält dein Wissen jetzt frisch.</span></div>';
- if(!TR.size)hint='<div class="next"><b>Noch nichts in deiner Tagesrunde.</b> <span class="muted">Wähle unter „Themen“ einen Bereich oder setz dir ein Ziel.</span></div>';
+ if(!Object.keys(S.packs||{}).length)hint='<div class="next"><b>Die Inhalte sind noch nicht geladen.</b><br><span class="muted">Prüfe deine Internetverbindung. Die App versucht es beim nächsten Öffnen von selbst – oder tippe unter „Ich“ auf „Inhalte aktualisieren“.</span></div>';
+ else if(!TR.size)hint='<div class="next"><b>Noch nichts in deiner Tagesrunde.</b><br><span class="muted">So geht\'s: Tippe unten auf <b>Lernen</b>, klappe einen Bereich auf und wähle <b>„In meine Tagesrunde aufnehmen“</b> – oder tippe bei einem Thema auf <b>„Als Ziel setzen“</b>.</span> <a class="btn ghost sm" href="#themen" style="margin-top:8px;display:inline-flex">Zu Lernen</a></div>';
  $('#nextHint').innerHTML=hint;
  $('#syncTxt').textContent=(storageOk?'':'Achtung: Dieser Browser speichert keinen Fortschritt (privater Modus oder Cookies blockiert?). ')+(S.lastSync?`Inhalte zuletzt aktualisiert: ${S.lastSync}`:'')+` · Speicher: lokal ${STO.ls===false?'✗':'✓'} · Datenbank ${STO.idb===false?'✗':STO.idb?'✓':'…'} · Cookie ${STO.ck===false?'✗':STO.ck?'✓':'–'} · dauerhaft ${STO.pers?'✓':'nein'} · ${window.matchMedia('(display-mode: standalone)').matches||navigator.standalone?'als App':'im Browser'}${S.created?` · angelegt ${S.created}`:''}`;
  // topics
@@ -688,7 +689,7 @@ function buildDaily(){const A=topics();const all=trainT(A).filter(t=>unlocked(t,
  let pick=due.slice(0,4);pick=pick.concat(neu.slice(0,5-pick.length));
  if(pick.length<5){const rest=shuffle(items.filter(x=>!pick.includes(x)));pick=pick.concat(rest.slice(0,5-pick.length))}
  return shuffle(pick)}
-function startSession(list,mode){if(!list.length){toast('Keine Fragen','In deinen freigeschalteten Themen gibt es noch keine Fragen.');return}
+function startSession(list,mode){if(!list.length){toast('Noch keine Fragen','Tippe unten auf „Lernen“ und nimm einen Bereich in deine Tagesrunde auf oder setz dir ein Ziel.');return}
  Q={list:list.map(x=>({...x,res:null,retry:false})),i:0,mode,xp:0,wrong:0,answered:false,sel:null,order:null};$('#quiz').classList.add('on');showQ()}
 function cur(){return Q.list[Q.i]}
 function showQ(){const x=cur(),it=x.it;Q.answered=false;Q.sel=null;Q.t0=Date.now();
@@ -2005,6 +2006,7 @@ restoreBackup().finally(()=>{if(!S.kz)showModal(`<h2>Willkommen bei Zellwerk</h2
 document.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='kz0'){e.preventDefault();$('#kz0b').click()}});
 document.addEventListener('click',e=>{if(e.target.id==='kz0b'){const v=$('#kz0').value.trim().slice(0,16);if(!v){toast('Kürzel fehlt','Trag dein Kürzel ein, z. B. MK07.');return}S.kz=v;save();$('#modal').classList.remove('on');render()}});
 if(S.lastSync!==today()||!Object.keys(S.packs).length||!v3())sync(false);
+document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible'&&(!Object.keys(S.packs).length||S.lastSync!==today()))sync(false)});window.addEventListener('online',()=>{if(!Object.keys(S.packs).length)sync(false)});
 }
 </script>
 <style id="theme-gruen-gold">
