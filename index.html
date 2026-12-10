@@ -130,13 +130,17 @@ nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
 
 <section class="view wrap" id="themen" aria-labelledby="tT">
   <h1 id="tT" style="margin-bottom:6px">Themen</h1>
-  <p class="muted">Jeder Themenbereich ist ein Lernpfad. Du startest mit den Grundlagen. Sobald du ein Thema zu 80 % gemeistert hast (Fragen mehrmals richtig), werden die Themen frei, die darauf aufbauen. Zu jedem Thema findest du eine Erklärkarte.</p>
+  <p class="muted">Alle Themen der Oberstufe, sortiert in vier Bereiche. Jeder Bereich ist ein Lernpfad vom Basiswissen bis zum höchsten Niveau: Ein Thema mit 80 % schaltet die Themen frei, die darauf aufbauen. Such dir ein Thema aus und tippe auf „Lernweg dorthin“ – die App zeigt dir, was du vorher brauchst, und übt es mit dir in der Tagesrunde.</p>
   <div id="topicList"></div>
 </section>
 <style>
 .tp{margin-top:12px}.tp h3{margin:2px 0 6px}.tp.locked{opacity:.72}.tp.done{border-color:var(--amber)}
 .need{font-size:13.5px;margin-top:6px;line-height:1.6}.need span{display:inline-block;margin-right:8px}.need .y{color:var(--leaf)}.need .n{color:var(--soft)}
-.bhead{margin-top:18px}.bhead .badge,.bhead svg{width:56px;height:56px;flex:none}
+.bhead{margin-top:18px}
+.bdrop{margin-top:14px}.bdrop>summary{list-style:none;cursor:pointer}.bdrop>summary::-webkit-details-marker{display:none}.bdrop>summary h2::after{content:' ▾';color:var(--soft);font-size:.8em}.bdrop[open]>summary h2::after{content:' ▴'}.bdrop .badge,.bdrop svg{width:52px;height:52px;flex:none}
+.trsw{display:flex;gap:10px;align-items:center;margin-top:10px;min-height:44px;font-weight:600}.trsw input{width:22px;height:22px;accent-color:var(--leaf)}
+.goalbox{margin-top:14px;border:2px solid var(--amber)}.goalbox h3{margin:2px 0 4px}.path{margin:10px 0 12px;padding-left:22px;line-height:1.9}.path li.cur{font-weight:700}.path li.wait{color:var(--soft)}.path a{color:inherit}
+.tp.goal{border:2px solid var(--amber)}.bhead .badge,.bhead svg{width:56px;height:56px;flex:none}
 .etappe{display:flex;align-items:center;gap:8px;margin:20px 0 2px;font-size:16px}.etappe span{display:inline-grid;place-items:center;width:26px;height:26px;border-radius:50%;background:var(--leaf);color:#fff;font-size:13px}
 .tpl{display:flex;gap:10px;justify-content:space-between;align-items:flex-start}
 .lv{font-size:12px;font-weight:600;color:var(--soft)}
@@ -285,8 +289,8 @@ nav.tabs svg{display:block;margin:0 auto 2px;width:24px;height:24px}
     <div id="classOut" style="margin-top:8px"></div>
   </div>
   <div class="card" style="margin-top:12px">
-    <h3>Themenbereiche freigeben</h3>
-    <p class="muted">Du gibst nur frei, welcher große Bereich gerade dran ist. Innerhalb eines Bereichs arbeiten sich die Schüler·innen selbst durch den Lernpfad: Ein Thema mit 80 % schaltet die Themen frei, die darauf aufbauen. Die Tagesrunde nimmt automatisch alle freigeschalteten Themen der aktiven Bereiche. Der Fortschritt bleibt beim Abschalten erhalten.</p>
+    <h3>Unterrichtsschwerpunkt festlegen</h3>
+    <p class="muted">Die Schüler·innen sehen alle vier Bereiche und können sich selbst Ziele setzen und weitere Bereiche in ihre Tagesrunde aufnehmen. Der Lernpfad gilt immer: Ein Thema mit 80 % schaltet die Themen frei, die darauf aufbauen. Was du hier anhakst, ist <b>„Jetzt im Unterricht“</b>: Es steht bei allen oben und ist fest in der Tagesrunde.</p>
     <div id="bMgr"><p class="muted">Lade Stand aus dem Repository …</p></div>
     <p class="muted" id="pkSum" aria-live="polite" style="margin-top:8px"></p>
     <label class="muted" for="cTitle" style="display:block;margin-top:10px">Kursname</label><input id="cTitle" value="Biologie 12a">
@@ -438,9 +442,14 @@ function v3(){return !!S.bereiche&&typeof S.bereiche==='object'}
 function bOn(bid){const b=(S.bereiche||{})[bid];return !!b&&b.on!==false&&inWin(b)}
 function activeIds(){if(v3())return Object.values(S.packs).filter(p=>p.bid?bOn(p.bid):!!(S.packCfg||{})[p.id]&&inWin(S.packCfg[p.id])).map(p=>p.id);if(S.packCfg&&Object.keys(S.packCfg).length)return Object.keys(S.packCfg).filter(id=>inWin(S.packCfg[id]));if(Array.isArray(S.active))return S.active;if(Array.isArray(CFG.active))return CFG.active;return BUILTIN.filter(p=>p.default!==false).map(p=>p.id)}
 function dailyIds(){const a=activeIds();if(v3()||!S.packCfg||!Object.keys(S.packCfg).length)return a;return a.filter(id=>S.packCfg[id].daily!==false)}
-function packs(){const act=new Set(activeIds());const m={};for(const p of BUILTIN)if(act.has(p.id))m[p.id]=p;const cfgOn=v3()||S.packCfg&&Object.keys(S.packCfg).length;for(const p of Object.values(S.packs))if((!cfgOn||act.has(p.id))&&(!m[p.id]||(p.updated||'')>=(m[p.id].updated||'')))m[p.id]=p;return Object.values(m)}
+function packs(){const act=new Set(activeIds());if(v3()){const m={};for(const p of BUILTIN)m[p.id]=p;for(const p of Object.values(S.packs))if(p.bid||act.has(p.id))m[p.id]=p;return Object.values(m)}const m={};for(const p of BUILTIN)if(act.has(p.id))m[p.id]=p;const cfgOn=v3()||S.packCfg&&Object.keys(S.packCfg).length;for(const p of Object.values(S.packs))if((!cfgOn||act.has(p.id))&&(!m[p.id]||(p.updated||'')>=(m[p.id].updated||'')))m[p.id]=p;return Object.values(m)}
 function allTopics(){const out=[];for(const p of Object.values(S.packs))for(const t of p.topics||[])out.push(Object.assign({pack:p.title,packId:p.id,bid:p.bid||''},t));return out}
 function bTopics(bid){return allTopics().filter(t=>t.bid===bid)}
+function inTraining(bid){return bOn(bid)||!!(S.myB||{})[bid]}
+function goalPath(all){all=all||topics();const g=S.goal&&all.find(t=>t.id===S.goal);if(!g)return [];const seen=new Map();const walk=t=>{if(seen.has(t.id))return;seen.set(t.id,t);for(const r of t.requires||[]){const q=all.find(x=>x.id===r);if(q&&mastery(q)<.8)walk(q)}};walk(g);return [...seen.values()].sort((a,b)=>(a.stufe||1)-(b.stufe||1))}
+function goalStep(all){all=all||topics();return goalPath(all).find(t=>unlocked(t,all)&&mastery(t)<.8)||null}
+function trainT(all){all=all||topics();const dI=new Set(dailyIds());const gp=new Set(goalPath(all).map(t=>t.id));return all.filter(t=>(t.bid?inTraining(t.bid):dI.has(t.packId))||gp.has(t.id))}
+function relT(){const A=topics(),ids=new Set(trainT(A).map(t=>t.id));return A.filter(t=>ids.has(t.id)||seenShare(t)>0)}
 function bDone(bid){const a=bTopics(bid);return a.length>0&&a.every(t=>mastery(t)>=.8)}
 function topics(){const out=[];for(const p of packs())for(const t of p.topics||[])out.push(Object.assign({pack:p.title,packId:p.id,bid:p.bid||''},t));return out}
 const TH={grund:.8};
@@ -472,7 +481,7 @@ const ACH=[
  ['c100','Hundert Treffer','100 richtige Antworten',s=>s.correct>=100],
  ['c500','Fünfhundert Treffer','500 richtige Antworten',s=>s.correct>=500],
  ['m1','Erstes Thema gemeistert','Ein Thema zu 80 % gemeistert',()=>topics().some(t=>mastery(t)>=.8)],
- ['grund','Fundament steht','Alle Grundlagen-Themen gemeistert',()=>{const g=topics().filter(t=>t.level!=='vertief');return g.length>0&&g.every(t=>mastery(t)>=.8)}],
+ ['grund','Fundament steht','Alle Grundlagen-Themen gemeistert',()=>{const g=trainT().filter(t=>t.level!=='vertief'&&!(t.requires||[]).length);return g.length>0&&g.every(t=>mastery(t)>=.8)}],
  ['unlock','Neue Ebene','Ein Vertiefungsthema freigeschaltet',()=>{const a=topics();return a.some(t=>t.level==='vertief'&&unlocked(t,a))}],
  ['joker','Ruhephase','Einen Joker verdient',s=>s.ach.jokerEarned],
  ['back','Comeback','Nach einer Pause wieder eingestiegen',s=>s.ach.comebackFlag],
@@ -551,23 +560,32 @@ addEventListener('hashchange',route);
 
 const BIDS=['energie','oekologie','neuro','vielfalt'];
 function lernFor(tid){try{return LERN.flatMap(b=>b.cards).filter(c=>(c.topics||[]).includes(tid))}catch(e){return []}}
-function tpCard(t,all){const lk=!unlocked(t,all),m=mastery(t),ok=m>=.8;const req=(t.requires||[]).map(r=>all.find(x=>x.id===r)).filter(Boolean);const lc=lernFor(t.id);
- return `<div class="card tp ${lk?'locked':''} ${ok?'done':''}"><div class="tpl"><div><span class="lv">${t.items.length} Aufgaben${t.items.some(i=>TY[i.t])?' · interaktiv':''}</span><h3>${esc(t.title)}</h3></div>${lk?'<span class="chip" style="background:var(--line);color:var(--soft)">gesperrt</span>':ok?'<span class="chip amber">gemeistert</span>':'<span class="chip">offen</span>'}</div><div class="bar"><i style="width:${m*100}%"></i></div>
+function tpCard(t,all){const lk=!unlocked(t,all),m=mastery(t),ok=m>=.8;const req=(t.requires||[]).map(r=>all.find(x=>x.id===r)).filter(Boolean);const lc=lernFor(t.id);const isG=S.goal===t.id;
+ return `<div class="card tp ${lk?'locked':''} ${ok?'done':''} ${isG?'goal':''}" id="tp-${esc(t.id)}"><div class="tpl"><div><span class="lv">${t.items.length} Aufgaben${t.items.some(i=>TY[i.t])?' · interaktiv':''}${(t.requires||[]).length?'':' · Basis'}</span><h3>${esc(t.title)}</h3></div>${isG?'<span class="chip amber">dein Ziel</span>':lk?'<span class="chip" style="background:var(--line);color:var(--soft)">gesperrt</span>':ok?'<span class="chip amber">gemeistert</span>':'<span class="chip">offen</span>'}</div><div class="bar"><i style="width:${m*100}%"></i></div>
  <p class="muted" style="margin-top:6px">${Math.round(m*100)} % gemeistert · ${Math.round(seenShare(t)*100)} % gesehen</p>
- ${req.length?`<div class="need"><b>${lk?'Das brauchst du dafür':'Baut auf'}:</b> ${req.map(q=>`<span class="${mastery(q)>=.8?'y':'n'}">${mastery(q)>=.8?'✓':'○'} ${esc(q.title)}${mastery(q)>=.8?'':` ${Math.round(mastery(q)*100)} %`}</span>`).join(' ')}</div>`:'<div class="need"><b>Einstieg:</b> Hierfür brauchst du kein Vorwissen aus dem Pfad.</div>'}
- <div class="row" style="gap:8px;margin-top:8px">${lc.map(c=>`<button class="btn ghost sm" type="button" data-lern="${esc(c.id)}">Erklärung: ${esc(c.title)}</button>`).join('')}${lk?'':`<button class="btn ${ok?'ghost':''} sm" type="button" data-practice="${esc(t.id)}">Üben</button>`}</div>
+ ${req.length?`<div class="need"><b>${lk?'Das brauchst du dafür':'Baut auf'}:</b> ${req.map(q=>`<span class="${mastery(q)>=.8?'y':'n'}">${mastery(q)>=.8?'✓':'○'} ${esc(q.title)}${mastery(q)>=.8?'':` ${Math.round(mastery(q)*100)} %`}</span>`).join(' ')}</div>`:'<div class="need"><b>Basiswissen:</b> Hierfür brauchst du kein Vorwissen aus dem Pfad.</div>'}
+ <div class="row" style="gap:8px;margin-top:8px">${lc.map(c=>`<button class="btn ghost sm" type="button" data-lern="${esc(c.id)}">Erklärung: ${esc(c.title)}</button>`).join('')}${lk?'':`<button class="btn ${ok?'ghost':''} sm" type="button" data-practice="${esc(t.id)}">Üben</button>`}${ok||isG?'':`<button class="btn ghost sm" type="button" data-goal="${esc(t.id)}">${lk?'Lernweg dorthin':'Als Ziel setzen'}</button>`}</div>
  ${!lk&&ok&&t.links&&t.links.length?`<div class="links">${t.links.filter(l=>/^https:\/\//.test(l.url)).map(l=>`<a href="${esc(l.url)}" target="_blank" rel="noopener">${esc(l.title)} ↗</a>`).join('')}</div>`:''}</div>`}
-function topicListHtml(all){let h='';
- const act=v3()?BIDS.filter(bOn):[];
- for(const bid of act){const T=all.filter(t=>t.bid===bid);if(!T.length)continue;const n=T.filter(t=>mastery(t)>=.8).length;const ach=ACH.find(a=>a[0]==='b-'+bid);
-  h+=`<div class="card bhead"><div class="tpl"><div><span class="lv">Themenbereich · jetzt dran</span><h2 style="margin:2px 0 4px">${esc(BER[bid])}</h2></div>${badge('b-'+bid,!!S.ach['b-'+bid])}</div><div class="bar"><i style="width:${n/T.length*100}%"></i></div><p class="muted" style="margin-top:6px">${n} von ${T.length} Themen gemeistert · Ziel: Erfolg „${esc(ach[1])}“</p></div>`;
-  const st=[...new Set(T.map(t=>t.stufe||1))].sort((a,b)=>a-b);
-  for(const k of st){const TT=T.filter(t=>(t.stufe||1)===k);h+=`<h3 class="etappe"><span>${k}</span> Etappe ${k}${k===1?' · Einstieg':''}</h3>`+TT.map(t=>tpCard(t,all)).join('')}}
+function goalHtml(all){const g=S.goal&&all.find(t=>t.id===S.goal);if(!g)return '';const p=goalPath(all);const st=goalStep(all);
+ if(!p.length)return `<div class="card goalbox"><span class="lv">Dein Ziel</span><h3>${esc(g.title)} ✓</h3><p class="muted">Geschafft – du hast dein Ziel gemeistert. Such dir ein neues Thema aus.</p><button class="btn ghost sm" type="button" data-goal="">Ziel schließen</button></div>`;
+ return `<div class="card goalbox"><span class="lv">Dein Ziel · ${esc(BKURZ[g.bid]||g.pack)}</span><h3>${esc(g.title)}</h3><p class="muted">Dein Lernweg vom Basiswissen bis zum Ziel. Die Tagesrunde nimmt zuerst Aufgaben aus dem aktuellen Schritt.</p><ol class="path">${p.map(t=>`<li class="${t===st?'cur':unlocked(t,all)?'':'wait'}"><a href="#themen" data-jump="${esc(t.id)}">${esc(t.title)}</a> <span class="muted">${Math.round(mastery(t)*100)} %</span></li>`).join('')}</ol><div class="row" style="gap:8px">${st?`<button class="btn sm" type="button" data-practice="${esc(st.id)}">Jetzt üben: ${esc(st.title)}</button>`:''}<button class="btn ghost sm" type="button" data-goal="">Ziel aufheben</button></div></div>`}
+function topicListHtml(all){let h=goalHtml(all);
+ if(v3()){S.openB=S.openB||{};
+  for(const bid of BIDS){const T=all.filter(t=>t.bid===bid);if(!T.length)continue;const n=T.filter(t=>mastery(t)>=.8).length;const ach=ACH.find(a=>a[0]==='b-'+bid);const now=bOn(bid),tr=inTraining(bid);const gHere=S.goal&&T.some(t=>t.id===S.goal);
+   const open=bid in S.openB?S.openB[bid]:(now||gHere);const nxt=T.filter(t=>unlocked(t,all)&&mastery(t)<.8).sort((a,b)=>(a.stufe||1)-(b.stufe||1))[0];
+   h+=`<details class="card bdrop" data-b="${bid}" ${open?'open':''}><summary><div class="tpl"><div><span class="lv">${now?'Jetzt im Unterricht':'Themenbereich'}</span><h2 style="margin:2px 0 4px">${esc(BER[bid])}</h2></div>${badge('b-'+bid,!!S.ach['b-'+bid])}</div><div class="bar"><i style="width:${n/T.length*100}%"></i></div><p class="muted" style="margin-top:6px">${n} von ${T.length} Themen gemeistert${nxt?` · weiter mit: ${esc(nxt.title)}`:''}</p></summary>
+    <label class="trsw"><input type="checkbox" data-tr="${bid}" ${tr?'checked':''} ${now?'disabled':''}><span>${now?'In deiner Tagesrunde (von deiner Lehrkraft gesetzt)':'In meine Tagesrunde aufnehmen'}</span></label><p class="muted" style="margin:4px 0 0">Erfolg für den ganzen Bereich: „${esc(ach[1])}“</p>`;
+   const st=[...new Set(T.map(t=>t.stufe||1))].sort((a,b)=>a-b);
+   for(const k of st){const TT=T.filter(t=>(t.stufe||1)===k);h+=`<h3 class="etappe"><span>${k}</span> Etappe ${k}${k===1?' · Basiswissen':k===st[st.length-1]?' · höchstes Niveau':''}</h3>`+TT.map(t=>tpCard(t,all)).join('')}
+   h+='</details>'}}
  const other=packs().filter(p=>!p.bid||!v3());
  for(const p of other)h+=`<h2 style="margin-top:18px">${esc(p.title)}</h2>`+p.topics.map(t=>tpCard(all.find(x=>x.id===t.id)||t,all)).join('');
- if(v3()){const rest=BIDS.filter(b=>!bOn(b));if(rest.length)h+=`<h2 style="margin-top:22px">Weitere Themenbereiche</h2>`+rest.map(b=>{const T=bTopics(b),n=T.filter(t=>mastery(t)>=.8).length;return `<div class="card tp locked"><div class="tpl"><div><h3>${esc(BER[b])}</h3><span class="muted">${n?`${n} von ${T.length} Themen gemeistert · gerade nicht dran`:'Wird von deiner Lehrkraft freigeschaltet, wenn das Thema im Unterricht dran ist.'}</span></div>${badge('b-'+b,!!S.ach['b-'+b])}</div></div>`}).join('')}
- return h||'<p class="muted" style="margin-top:12px">Noch kein Themenbereich freigegeben. Tippe unter „Ich“ auf „Inhalte aktualisieren“.</p>'}
-window.__zw={get S(){return S},topics,allTopics,bTopics,unlocked,activeIds,buildDaily:()=>buildDaily(),save:()=>save(),render:()=>render(),checkAch:()=>checkAch(),mastery};
+ return h||'<p class="muted" style="margin-top:12px">Noch keine Inhalte geladen. Tippe unter „Ich“ auf „Inhalte aktualisieren“.</p>'}
+document.addEventListener('toggle',e=>{const d=e.target;if(d.classList&&d.classList.contains('bdrop')){S.openB=S.openB||{};S.openB[d.dataset.b]=d.open;save()}},true);
+document.addEventListener('change',e=>{const c=e.target.closest('[data-tr]');if(!c)return;S.myB=S.myB||{};S.myB[c.dataset.tr]=c.checked;save();toast(c.checked?'Aufgenommen':'Entfernt',c.checked?'Der Bereich ist jetzt in deiner Tagesrunde.':'Der Bereich ist nicht mehr in deiner Tagesrunde.');render()});
+document.addEventListener('click',e=>{const g=e.target.closest('[data-goal]');if(g){S.goal=g.dataset.goal||'';save();render();if(S.goal){const st=goalStep();toast('Ziel gesetzt',st?'Dein nächster Schritt: '+st.title:'');}window.scrollTo(0,0);return}
+ const j=e.target.closest('[data-jump]');if(j){e.preventDefault();const d=document.querySelector(`#tp-${CSS.escape(j.dataset.jump)}`);if(d){const dd=d.closest('details');if(dd)dd.open=true;d.scrollIntoView({block:'center'})}}});
+window.__zw={get S(){return S},topics,allTopics,bTopics,unlocked,activeIds,buildDaily:()=>buildDaily(),save:()=>save(),render:()=>render(),checkAch:()=>checkAch(),mastery,goalPath,trainT};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-lern]');if(!b)return;const id=b.dataset.lern;location.hash='#lernen';setTimeout(()=>{try{lSel='Alle';$('#lq').value='';$('#lCat').querySelectorAll('[data-l]').forEach(x=>x.setAttribute('aria-pressed',x.dataset.l==='Alle'));renderLern()}catch(_){}const d=document.querySelector(`#lList details[data-card="${CSS.escape(id)}"]`);if(d){d.open=true;d.scrollIntoView({block:'start'})}},60)});
 
 function render(){
@@ -591,12 +609,14 @@ function render(){
  $('#dayTxt').textContent=done?'Morgen geht es weiter. Du kannst unter „Themen“ frei weiterüben (halbe XP).':'10 Fragen: fällige Wiederholungen zuerst, dann neue Fragen aus deinen freigeschalteten Themen.';
  $('#startDay').textContent=done?'Noch eine Runde (Bonusrunde)':'Tagesrunde starten';
  const all=topics();let hint='';
- const openT=all.filter(t=>unlocked(t,all)&&mastery(t)<.8).sort((a,b)=>(a.stufe||1)-(b.stufe||1)||mastery(b)-mastery(a));
- const lockT=all.filter(t=>!unlocked(t,all)).map(t=>{const req=t.requires.map(r=>all.find(x=>x.id===r)).filter(Boolean);return {t,req,miss:req.reduce((n,q)=>n+Math.max(0,.8-mastery(q)),0)}}).sort((a,b)=>a.miss-b.miss)[0];
- if(openT[0])hint+=`<div class="next"><b>Dein nächster Schritt: ${esc(openT[0].title)}</b><br><span class="muted">${Math.round(mastery(openT[0])*100)} % gemeistert · Ziel 80 %</span>${lernFor(openT[0].id).length?` <button class="btn ghost sm" type="button" data-lern="${esc(lernFor(openT[0].id)[0].id)}" style="margin-left:6px">Erklärung</button>`:''}</div>`;
+ const TR=new Set(trainT(all).map(t=>t.id));const openT=all.filter(t=>TR.has(t.id)&&unlocked(t,all)&&mastery(t)<.8).sort((a,b)=>(a.stufe||1)-(b.stufe||1)||mastery(b)-mastery(a));
+ const lockT=all.filter(t=>TR.has(t.id)&&!unlocked(t,all)).map(t=>{const req=t.requires.map(r=>all.find(x=>x.id===r)).filter(Boolean);return {t,req,miss:req.reduce((n,q)=>n+Math.max(0,.8-mastery(q)),0)}}).sort((a,b)=>a.miss-b.miss)[0];
+ const gst=goalStep(all),gg=S.goal&&all.find(t=>t.id===S.goal);
+ if(gg&&gst){const gp=goalPath(all);hint+=`<div class="next"><b>Dein Ziel: ${esc(gg.title)}</b><br><span class="muted">Schritt ${gp.indexOf(gst)+1} von ${gp.length}: ${esc(gst.title)} · ${Math.round(mastery(gst)*100)} %</span> <button class="btn ghost sm" type="button" data-practice="${esc(gst.id)}" style="margin-left:6px">Üben</button></div>`}
+ else if(openT[0])hint+=`<div class="next"><b>Dein nächster Schritt: ${esc(openT[0].title)}</b><br><span class="muted">${Math.round(mastery(openT[0])*100)} % gemeistert · Ziel 80 %</span>${lernFor(openT[0].id).length?` <button class="btn ghost sm" type="button" data-lern="${esc(lernFor(openT[0].id)[0].id)}" style="margin-left:6px">Erklärung</button>`:''}</div>`;
  if(lockT)hint+=`<div class="next"><b>Als Nächstes frei: ${esc(lockT.t.title)}</b><br><span class="muted">Dafür: ${lockT.req.map(q=>`${esc(q.title)} ${Math.round(mastery(q)*100)} %`).join(' · ')} (Ziel 80 %)</span></div>`;
- if(!hint&&all.length&&all.every(t=>mastery(t)>=.8))hint='<div class="next"><b>Alles gemeistert!</b> <span class="muted">Die Tagesrunde hält dein Wissen jetzt frisch.</span></div>';
- if(!all.length)hint='<div class="next"><b>Noch kein Themenbereich freigegeben.</b> <span class="muted">Deine Lehrkraft schaltet den aktuellen Bereich frei. Tippe unter „Ich“ auf „Inhalte aktualisieren“.</span></div>';
+ if(!hint&&TR.size&&all.filter(t=>TR.has(t.id)).every(t=>mastery(t)>=.8))hint='<div class="next"><b>Alles gemeistert!</b> <span class="muted">Die Tagesrunde hält dein Wissen jetzt frisch.</span></div>';
+ if(!TR.size)hint='<div class="next"><b>Noch nichts in deiner Tagesrunde.</b> <span class="muted">Wähle unter „Themen“ einen Bereich oder setz dir ein Ziel.</span></div>';
  $('#nextHint').innerHTML=hint;
  $('#syncTxt').textContent=(storageOk?'':'Achtung: Dieser Browser speichert keinen Fortschritt (privater Modus?). ')+(S.lastSync?`Inhalte zuletzt aktualisiert: ${S.lastSync}`:'');
  // topics
@@ -606,7 +626,7 @@ function render(){
  $('#achList').innerHTML=ACH.map(a=>{const on=S.ach[a[0]];return `<div class="ac ${on?'':'off'}">${badge(a[0],!!on)}<b>${esc(a[1])}</b><span>${esc(a[2])}${on?` · ${esc(on)}`:BPROG[a[0]]&&bTopics(BPROG[a[0]]).length?` · ${bTopics(BPROG[a[0]]).filter(t=>mastery(t)>=.8).length} von ${bTopics(BPROG[a[0]]).length} Themen`:''}</span></div>`}).join('');
  $('#ladder').innerHTML=RANKS.map((r,i)=>`<div class="ld ${i>ri?'off':''}">${emblem(i,i>ri)}<div><b>${esc(r[0])}</b> <span class="muted">· ${esc(r[2])}</span><div class="muted">ab ${r[1]} XP${i===ri?' · dein Rang':''}</div>${i<=ri?`<div style="font-size:13px;font-style:italic;margin-top:2px">${esc(r[3])}</div>`:''}</div></div>`).join('');
  // ich
- $('#kz').value=S.kz;{const rows=standRows(topics());$('#myStand').innerHTML=rows.length?`<table><thead><tr><th>Thema</th><th>bearbeitet</th><th>gemeistert</th><th>Treffer</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.thema)}</td><td class="n">${r.bearbeitet} %</td><td class="n">${r.gemeistert} %</td><td class="n">${r.trefferquote==null?'–':r.trefferquote+' %'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Noch keine Themen.</p>'}
+ $('#kz').value=S.kz;{const rows=standRows(relT());$('#myStand').innerHTML=rows.length?`<table><thead><tr><th>Thema</th><th>bearbeitet</th><th>gemeistert</th><th>Treffer</th></tr></thead><tbody>${rows.map(r=>`<tr><td>${esc(r.thema)}</td><td class="n">${r.bearbeitet} %</td><td class="n">${r.gemeistert} %</td><td class="n">${r.trefferquote==null?'–':r.trefferquote+' %'}</td></tr>`).join('')}</tbody></table>`:'<p class="muted">Noch keine Themen.</p>'}
  if(!/^https:\/\//.test(upURL()))$('#upTxt').textContent='Die Abgabe ist noch nicht eingerichtet. Frag deine Lehrkraft.';
  $('#upTxt').textContent=/^https:\/\//.test(upURL())?'':'Die Abgabe ist noch nicht eingerichtet. Frag deine Lehrkraft.';
  const ps=packs();$('#packTxt').textContent=`${ps.length} aktive Pakete · ${all.length} Themen · ${all.reduce((n,t)=>n+t.items.length,0)} Aufgaben`;
@@ -625,10 +645,10 @@ function renderGloss(){const q=$('#gq').value.trim().toLowerCase();const f=GLOSS
 /* ---------- session ---------- */
 let Q=null;
 const INT=[0,1,2,4,8,16];
-function buildDaily(){const dI=new Set(dailyIds());const all=topics().filter((t,_,a)=>dI.has(t.packId)&&unlocked(t,a));const items=[];for(const t of all)for(const it of t.items)items.push({it,t});
+function buildDaily(){const A=topics();const all=trainT(A).filter(t=>unlocked(t,A));const items=[];for(const t of all)for(const it of t.items)items.push({it,t});const gs=goalStep(A);
  const td=today();const due=items.filter(x=>{const s=S.items[x.it.id];return s&&s.due<=td}).sort((a,b)=>S.items[a.it.id].box-S.items[b.it.id].box);
  const neu=[];const byT={};for(const x of items)if(!S.items[x.it.id])(byT[x.t.id]=byT[x.t.id]||[]).push(x);
- const tids=shuffle(Object.keys(byT));let k=0;while(neu.length<10&&tids.some(id=>byT[id].length)){const id=tids[k++%tids.length];if(byT[id].length)neu.push(byT[id].shift())}
+ if(gs&&byT[gs.id])while(neu.length<5&&byT[gs.id].length)neu.push(byT[gs.id].shift());const tids=shuffle(Object.keys(byT));let k=0;while(neu.length<10&&tids.some(id=>byT[id].length)){const id=tids[k++%tids.length];if(byT[id].length)neu.push(byT[id].shift())}
  let pick=due.slice(0,7);pick=pick.concat(neu.slice(0,10-pick.length));
  if(pick.length<10){const rest=shuffle(items.filter(x=>!pick.includes(x)));pick=pick.concat(rest.slice(0,10-pick.length))}
  return shuffle(pick)}
@@ -1789,7 +1809,7 @@ function readFile(f){return new Promise((res,rej)=>{const r=new FileReader();r.o
 function sum(str){let h=2166136261;for(let i=0;i<str.length;i++){h^=str.charCodeAt(i);h=Math.imul(h,16777619)}return (h>>>0).toString(36)}
 function standRow(t){const n=t.items.length;let seen=0,r=0,w=0,m=0;for(const it of t.items){const s=S.items[it.id];if(!s)continue;seen++;r+=s.r||0;w+=s.w||0;if(s.box>=3)m++}return {pack:t.pack,thema:t.title,aufgaben:n,bearbeitet:n?Math.round(seen/n*100):0,gemeistert:n?Math.round(m/n*100):0,trefferquote:r+w?Math.round(r/(r+w)*100):null}}
 function standRows(all){return all.map(standRow)}
-function result(){const all=topics();const r={format:'biostreak-result',v:1,kz:S.kz||'ohne-kuerzel',date:today(),time:new Date().toTimeString().slice(0,5),xp:S.xp,rank:RANKS[rankIdx(S.xp)][0],streak:S.streak,best:S.best,sessions:S.sessions,correct:S.correct,answered:S.answered,lastDay:S.last||'',level:rankIdx(S.xp)+1,best:S.best,ach:Object.keys(S.ach).filter(k=>ACH.some(a=>a[0]===k)),topics:Object.fromEntries(all.map(t=>[t.title,Math.round(mastery(t)*100)])),stand:standRows(all)};r.v=2;r.check=sum(JSON.stringify(r)+'zw');return r}
+function result(){const all=relT();const r={format:'biostreak-result',v:1,kz:S.kz||'ohne-kuerzel',date:today(),time:new Date().toTimeString().slice(0,5),xp:S.xp,rank:RANKS[rankIdx(S.xp)][0],streak:S.streak,best:S.best,sessions:S.sessions,correct:S.correct,answered:S.answered,lastDay:S.last||'',level:rankIdx(S.xp)+1,best:S.best,ach:Object.keys(S.ach).filter(k=>ACH.some(a=>a[0]===k)),topics:Object.fromEntries(all.map(t=>[t.title,Math.round(mastery(t)*100)])),stand:standRows(all)};r.v=2;r.check=sum(JSON.stringify(r)+'zw');return r}
 function upURL(){const u=S.upload||'';return /^https:\/\//.test(u)&&!/dropbox\.com\/scl\/(fo|fi)\//.test(u)?u:(CFG.uploadUrl||'')}
 $('#expRes').onclick=()=>{if(!S.kz){toast('Kürzel fehlt','Trage zuerst oben dein Kürzel ein.');return}const up=upURL();if(!/^https:\/\//.test(up)){toast('Abgabe nicht eingerichtet','Frag deine Lehrkraft.');return}const r=result();const fn=`Ergebnis_${S.kz.replace(/[^\w-]/g,'')}_${r.date}.json`;saveFile(fn,r).then(m=>{if(m==='abort')return;
   showModal(`<h2>Fast fertig</h2><p style="margin-top:8px">Deine Datei <b>${esc(fn)}</b> ist ${m==='shared'?'gesichert (wähle dafür „In Dateien sichern“)':'im Ordner „Downloads“'}.</p><p>Tippe jetzt auf „Hochladen“, wähle dort diese Datei aus und bestätige. Bei Name/E-Mail trägst du nur dein Kürzel und deine Schul-E-Mail ein.</p><a class="btn wide" href="${esc(up)}" target="_blank" rel="noopener" data-close style="text-decoration:none;display:flex;justify-content:center;align-items:center;margin-top:12px">Hochladen</a><button class="btn ghost wide" type="button" data-close style="margin-top:8px">Später</button>`);$('#upTxt').textContent=`Zuletzt gespeichert: ${fn}`});S.ach.sentFlag=true;for(const a of ACH)if(!S.ach[a[0]]&&a[3](S))S.ach[a[0]]=today();save();render()};
@@ -1842,7 +1862,7 @@ function renderBer(){const P=(BIX&&BIX.packs)||[];
   return `<div class="pkr bro" data-b="${bid}"><label class="pkon"><input type="checkbox" data-k="on" ${st.on?'checked':''}><span><b>${esc(BER[bid])}</b><br><span class="muted">${ps.length} Pakete · ${nT} Themen · ${nI} Aufgaben · Erfolg „${esc(ach[1])}“</span></span></label><div class="pkx"><label>ab <input type="date" data-k="from" value="${esc(st.from)}"></label><label>bis <input type="date" data-k="to" value="${esc(st.to)}"></label></div></div>`}).join('');berSum()}
 function berCollect(){const o={};document.querySelectorAll('#bMgr .bro').forEach(r=>{const v=k=>r.querySelector(`[data-k="${k}"]`);const e={on:v('on').checked};if(v('from').value)e.from=v('from').value;if(v('to').value)e.to=v('to').value;o[r.dataset.b]=e});return o}
 function berSum(){const B=berCollect();const on=BIDS.filter(b=>B[b]&&B[b].on);const now=on.filter(b=>inWin(B[b]));
- $('#pkSum').textContent=on.length?`Freigegeben: ${on.map(b=>BKURZ[b]).join(', ')} · heute aktiv: ${now.length?now.map(b=>BKURZ[b]).join(', '):'keiner'}`+(on.some(b=>B[b].from&&B[b].to&&B[b].from>B[b].to)?' · ⚠ „ab“ liegt nach „bis“.':''):'Kein Bereich freigegeben – die Schüler·innen sehen dann keine Themen.';
+ $('#pkSum').textContent=on.length?`Schwerpunkt: ${on.map(b=>BKURZ[b]).join(', ')} · heute aktiv: ${now.length?now.map(b=>BKURZ[b]).join(', '):'keiner'}`+(on.some(b=>B[b].from&&B[b].to&&B[b].from>B[b].to)?' · ⚠ „ab“ liegt nach „bis“.':''):'Kein Schwerpunkt gesetzt – die Schüler·innen wählen ihre Bereiche selbst.';
  document.querySelectorAll('#bMgr .bro').forEach(r=>r.classList.toggle('off',!r.querySelector('[data-k=on]').checked))}
 $('#bMgr').addEventListener('change',berSum);
 function renderGh(){const tok=ghTok(),g=ghTarget();
